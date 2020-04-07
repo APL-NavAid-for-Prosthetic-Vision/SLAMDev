@@ -19,6 +19,7 @@ Please take a look at the feature list below for full details on what the system
 
 ## News / Events
 
+* **April 3, 2020** - Released [v2.0](https://github.com/rpng/open_vins/releases/tag/v2.0) update to the codebase with some key refactoring, ros-free building, improved dataset support, and single inverse depth feature representation. Please check out the [release page](https://github.com/rpng/open_vins/releases/tag/v2.0) for details.
 * **January 21, 2020** - Our paper has been accepted for presentation in [ICRA 2020](https://www.icra2020.org/). We look forward to seeing everybody there! We have also added links to a few videos of the system running on different datasets.
 * **October 23, 2019** - OpenVINS placed first in the [IROS 2019 FPV Drone Racing VIO Competition
 ](http://rpg.ifi.uzh.ch/uzh-fpv.html). We will be giving a short presentation at the [workshop](https://wp.nyu.edu/workshopiros2019mav/) at 12:45pm in Macau on November 8th.
@@ -45,6 +46,7 @@ Please take a look at the feature list below for full details on what the system
     3. Anchored XYZ
     4. Anchored inverse depth
     5. Anchored MSCKF inverse depth
+    6. Anchored single inverse depth
 * Calibration of sensor intrinsics and extrinsics
     * Camera to IMU transform 
     * Camera to IMU time offset
@@ -79,6 +81,7 @@ Please take a look at the feature list below for full details on what the system
 This code was written by the [Robot Perception and Navigation Group (RPNG)](https://sites.udel.edu/robot/) at the University of Delaware.
 If you have any issues with the code please open an issue on our github page with relevant implementation details and references.
 For researchers that have leveraged or compared to this work, please cite the following:
+
 ```txt
 @Conference{Geneva2020ICRA,
   Title      = {OpenVINS: A Research Platform for Visual-Inertial Estimation},
