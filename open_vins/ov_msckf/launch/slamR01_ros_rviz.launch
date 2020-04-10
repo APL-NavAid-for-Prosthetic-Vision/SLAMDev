@@ -1,0 +1,7 @@
+<launch>
+
+<!-- starts  RVIZ -->
+<node type="rviz" name="rviz" pkg="rviz" args="-d $(find ov_msckf)/rviz/display.rviz" />
+
+
+</launch>
