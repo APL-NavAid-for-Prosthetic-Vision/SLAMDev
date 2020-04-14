@@ -11,8 +11,8 @@
     <arg name="bag"         default="replay.bag" />
 
     <!-- imu starting thresholds -->
-    <arg name="init_window_time"  default="0.75" />
-    <arg name="init_imu_thresh"   default="1.5" />
+    <arg name="init_window_time"  default="0.85" /> <!-- default="0.75" -->
+    <arg name="init_imu_thresh"   default="0.5" />  <!-- defautl="1.5" -->
 
     <!-- saving trajectory path and timing information -->
     <arg name="dosave"      default="false" />
@@ -76,41 +76,40 @@
         <param name="up_slam_chi2_multipler"       type="double"   value="1" />
         <param name="up_aruco_sigma_px"            type="double"   value="1" />
         <param name="up_aruco_chi2_multipler"      type="double"   value="1" />
-        <param name="gyroscope_noise_density"      type="double"   value="1.6968e-04" /> <!-- TODO   -->
-        <param name="gyroscope_random_walk"        type="double"   value="1.9393e-05" /> <!-- TODO   -->
-        <param name="accelerometer_noise_density"  type="double"   value="2.0000e-3" />  <!-- TODO   -->
-        <param name="accelerometer_random_walk"    type="double"   value="3.0000e-3" />  <!-- TODO   -->
+        <param name="gyroscope_noise_density"      type="double"   value="2.4213e-04" /> 
+        <param name="gyroscope_random_walk"        type="double"   value="1.9393e-05" /> 
+        <param name="accelerometer_noise_density"  type="double"   value="3.95942e-3" />  
+        <param name="accelerometer_random_walk"    type="double"   value="7.2014e-4" />  
 
         <!-- camera intrinsics  -->
         <rosparam param="cam0_wh">[1280, 720]</rosparam> <!-- HD720 [width, height]  -->
         <rosparam param="cam1_wh">[1280, 720]</rosparam> <!-- HD720   -->
         <param name="cam0_is_fisheye" type="bool" value="false" />
         <param name="cam1_is_fisheye" type="bool" value="false" />
-        <!--  structure definition : k [f_x,f_y,C_x,C_y]; d = [k1,k2,p1,p2]  -->
-        <rosparam param="cam0_k">[700.9749755859375,700.9749755859375,650.4600219726562,368.6549987792969]</rosparam> 
-        <rosparam param="cam0_d">[-0.17573300004005432, 0.02840219996869564, 0.0, -0.0013631100300699472]</rosparam>
-        <rosparam param="cam1_k">[697.780029296875, 697.780029296875, 645.9849853515625, 373.2080078125]</rosparam>
-        <rosparam param="cam1_d">[-0.17480400204658508, 0.027323899790644646, 0.0, -0.0012178199831396341]</rosparam>
+        <!-- topic : left_raw/image_raw_color; structure definition : k [f_x,f_y,C_x,C_y]; d = [k1,k2,p1,p2]  -->
+        <rosparam param="cam0_k">[840.3551184358458, 840.2478060010027, 660.8606815275369, 372.91323757910567]</rosparam> 
+        <rosparam param="cam0_d">[0.2351503229806634, -1.1169328523672861, 3.5842973776363825, -4.300488032002637]</rosparam>
+        <!-- topic: right_raw/image_raw_color -->
+        <rosparam param="cam1_k">[832.2289311460522, 831.4984389983074, 648.7637934555435, 380.47436459580126]</rosparam>
+        <rosparam param="cam1_d">[0.3953174762508082, -3.132170935051186, 13.14762913267117, -19.196011501987016]</rosparam>
 
         <!-- camera extrinsics : camera X to IMU (inertial reference frame) -->
         <rosparam param="T_C0toI">
             [
-            0.999819, 0.01809, 0.005942, 0.00228287,
-            -0.017908, 0.999405, -0.029463, 0.01489633,
-            -0.006471, 0.029351, 0.999548, 0.00242642,
+            0.13812956020651812, -0.9801607944698535, 0.14214443915039193, -0.003388430652422312,
+            -0.05512984243262953, -0.15090684975757804, -0.9870095355008467, 0.00038158142480642303,
+            0.9888786199885744, 0.12849879252533614, -0.07488080694692936, -9.759673331111889e-05,
             0.0, 0.0, 0.0, 1.0
             ]
         </rosparam>
-        <!-- NOT CORRECTLY just a place holder transformation ; TODO = from offline calibrate-->
         <rosparam param="T_C1toI">
             [
-            0.999819, 0.01809, 0.005942, 0.00174017,
-            -0.017908, 0.999405, -0.029463, -0.01508582,
-            -0.006471, 0.029351, 0.999548, 0.00154589,
+            0.1476089655815978, -0.9787888445807045, 0.14207037342211798, -0.0652999909046298,
+            -0.061215922294691916, -0.1524098248548166, -0.9864197160161259, 0.00029144850333166284,
+            0.9871495348413739, 0.1369074249706475, -0.0824145184440557, -0.0016462197159650474,
             0.0, 0.0, 0.0, 1.0
             ]
         </rosparam>
-
 
     </node>
 
@@ -120,9 +119,8 @@
         <node pkg="rosbag" type="play" name="rosbag" args="-d 1 -s $(arg bag_start) $(arg bag)" required="true"/>
     </group>
 
-    <group unless="$(arg playRosbag)">
-        <include file="$(find zed_wrapper)/launch/zed_no_tf.launch">
-            <param name="node_name" value="$(arg cam_node_name)" />
+    <group unless="$(arg playRosbag)" >
+        <include file="$(find zed_wrapper)/launch/zed_no_tf.launch" ns="run_subscribe_msckf" />   
     </group>
 
 
