@@ -1,15 +1,15 @@
 diff --git a/ov_msckf/launch/slamR01_ros_zedM.launch b/ov_msckf/launch/slamR01_ros_zedM.launch
 new file mode 100644
-index 0000000..4678acf
+index 0000000..4f984e0
 --- /dev/null
 +++ b/ov_msckf/launch/slamR01_ros_zedM.launch
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,138 @@
 +<launch>
 +
 +    <!-- mono or stereo -->
 +    <arg name="max_cameras" default="2" />
 +    <arg name="use_stereo"  default="true" />
-+    <arg name="cam_node_name"  default="zedm_node" />    
++    <arg name="cam_node_name"  default="zedm_node" />
 +
 +    <!-- rosbag configuration -->
 +    <arg name="playRosbag"  default="false" />
@@ -68,83 +68,56 @@ index 0000000..4678acf
 +        <param name="grid_x"           type="int"    value="5" /> <!-- 5 -->
 +        <param name="grid_y"           type="int"    value="5" /> <!-- 3 -->
 +        <param name="min_px_dist"      type="int"    value="10" /> <!-- 10 -->
-+        <param name="knn_ratio"        type="double" value="0.70" /> <!-- 0.70 -->
++        <param name="knn_ratio"        type="double" value="0.80" /> <!-- 0.70 -->
 +
 +        <!-- aruco tag/mapping properties -->
-+        <param name="use_aruco"        type="bool"   value="false" />
++        <param name="use_aruco"        type="bool"   value="true" />
 +        <param name="num_aruco"        type="int"    value="1024" />
 +        <param name="downsize_aruco"   type="bool"   value="true" />
 +
 +        <!-- sensor noise values / update -->
-+        <param name="up_msckf_sigma_px"            type="double"   value="1" />
++        <param name="up_msckf_sigma_px"            type="double"   value="5" />
 +        <param name="up_msckf_chi2_multipler"      type="double"   value="1" />
-+        <param name="up_slam_sigma_px"             type="double"   value="1" />
++        <param name="up_slam_sigma_px"             type="double"   value="5" />
 +        <param name="up_slam_chi2_multipler"       type="double"   value="1" />
-+        <param name="up_aruco_sigma_px"            type="double"   value="1" />
++        <param name="up_aruco_sigma_px"            type="double"   value="5" />
 +        <param name="up_aruco_chi2_multipler"      type="double"   value="1" />
 +
-+    <!--    <param name="accelerometer_noise_density"  type="double"   value="0.3167536" /> --> <!-- 0.00395942 x80-->
-+    <!--     <param name="accelerometer_random_walk"    type="double"   value="5.76112e-02" /> --> <!-- 0.00072014 x80-->
-+    <!--     <param name="gyroscope_noise_density"      type="double"   value="1.93704e-02" /> --> <!-- 0.00024213 x80-->
-+    <!--     <param name="gyroscope_random_walk"        type="double"   value="0.16" /> --> <!-- 0.002 -->
++        <param name="accelerometer_noise_density"  type="double"   value="0.00395942" /> <!-- 0.00395942 -->
++        <param name="accelerometer_random_walk"    type="double"   value="0.00072014" /> <!-- 0.00072014 -->
++        <param name="gyroscope_noise_density"      type="double"   value="0.00024213" /> <!-- 0.00024213 -->
++        <param name="gyroscope_random_walk"        type="double"   value="1.9393e-05" /> <!-- 1.9393e-05 -->
 +        
-+        <param name="accelerometer_noise_density"  type="double"   value="0.0993133149523" /> <!--  2.000e-03  -->
-+        <param name="accelerometer_random_walk"    type="double"   value="3.000e-02" /> <!-- 3.000e-03 -->
-+        <param name="gyroscope_noise_density"      type="double"   value="0.0166819187236" /> <!--  1.6968e-03 -->
-+        <param name="gyroscope_random_walk"        type="double"   value="1.9393e-03" /> <!-- 1.9393e-05 -->
-+
 +        <!-- camera intrinsics  -->
 +        <rosparam param="cam0_wh">[1280, 720]</rosparam> <!-- HD720 [width, height]  -->
 +        <rosparam param="cam1_wh">[1280, 720]</rosparam> <!-- HD720 [width, height]  -->
 +        <param name="cam0_is_fisheye" type="bool" value="false" />
 +        <param name="cam1_is_fisheye" type="bool" value="false" />
 +        <!-- topic : left_raw/image_raw_color; structure definition : k [f_x,f_y,C_x,C_y]; d = [k1,k2,p1,p2]  -->
-+<!--        <rosparam param="cam0_k">[707.1544743583376,707.0968774990245,647.7178569267551,362.9037017312388]</rosparam> 
-+        <rosparam param="cam0_d">[-0.17803360074885335,0.02846564120239131,0.0009830245588269132,0.0004007601329564395]</rosparam>
-+-->
-+        <rosparam param="cam0_k">[726.1146118348883,726.0402106837923,612.0233661042838,366.7252071865805]</rosparam>
-+        <rosparam param="cam0_d">[0.23348580295290317,-0.45463308493587357,1.0664970554663493,-1.0253189194594545]</rosparam>
++        <rosparam param="cam0_k">[699.0482567219458,699.7912033576312,646.478720289396,359.9859185103377]</rosparam> 
++        <rosparam param="cam0_d">[-0.1703203792393436,0.01270208566980181,0.00023405074342896674,-0.0003867240549587297]</rosparam>
 +        <!-- topic: right_raw/image_raw_color -->
-+<!--
-+        <rosparam param="cam1_k">[704.7294127136895,705.1739522043883,643.1560501761444,368.60579169192386]</rosparam>
-+        <rosparam param="cam1_d">[-0.17609622541276895,0.026861708468976318,0.0012106911932512404,-0.00040326745293240075]</rosparam>
-+-->
-+        <rosparam param="cam1_k">[721.2256658737679,723.496814598871,602.7496094997996,370.9978597811075]</rosparam>
-+        <rosparam param="cam1_d">[0.21832758702717026,-0.6165382298813046,2.9254392722381857,-4.886599798478216]</rosparam>
++        <rosparam param="cam1_k">[694.517849718879,695.7644463155021,641.9079332717591,365.0784910700376]</rosparam>
++        <rosparam param="cam1_d">[-0.1733586480679466,0.01765087454653626,1.5288142501015602e-05,-0.0019590321046415744]</rosparam>
++        
 +        <!-- camera extrinsics : camera X to IMU (inertial reference frame) -->
-+<!--     <rosparam param="T_C0toI">
-+            [
-+            -0.010700328521476399,-0.9999392674260648,0.0026390204539716855,0.013791065829138846,
-+            -0.001832971696737351,-0.0026195526589628537, -0.9999948890662516,-0.004411152566307334,
-+            0.9999410698557643,-0.010705111082605467,-0.0018048303016180989,-0.01551989995829642,
-+            0.0, 0.0, 0.0, 1.0
-+            ]
-+        </rosparam>
-+        <rosparam param="T_C1toI">
-+            [
-+            -0.010194881207239687,-0.9999434359708329,0.0030313785668143467,-0.04833331326858781,
-+            -0.007492823273376303,-0.0029550589420811735,-0.9999675620869124,-0.004197456421604614,
-+            0.999919957794905,-0.010217264090444933,-0.007462272974227274,-0.01542015797328009,
-+            0.0, 0.0, 0.0, 1.0
-+            ]
-+        </rosparam>
-+-->
 +        <rosparam param="T_C0toI">
-+        [
-+        0.011305472167483177,-0.9999348546363953,0.0015725083016753238,0.026678116655719866,
-+        0.0005632002499851851,-0.0015662409120926757,-0.9999986148464812,-0.004887340279577617,
-+        0.9999359324999508,0.011306342144737247,0.0005454564670608342,0.0031907221453180124,
-+        0.0, 0.0, 0.0, 1.0
-+        ]
++            [
++            -0.01080233,0.00183858,0.99993996,0.01220425,
++            -0.99993288,-0.00420947,-0.01079452,0.0146056,
++            0.00418937,-0.99998945,0.00188393,-0.00113692,
++            0.0, 0.0, 0.0, 1.0
++            ]
 +        </rosparam>
 +        <rosparam param="T_C1toI">
-+        [
-+        0.018378976867879288,-0.9998291837785638,0.0019535797862625937,-0.03514892926354701,
-+        -0.002025790607668776,-0.001991143983444188,-0.9999959657508881,-0.004997378035718481,
-+        0.9998290400772045,0.01837494517892585,-0.0020620397589841133,0.004454326084598232,
-+        0.0, 0.0, 0.0, 1.0
-+        ]
++            [
++            -0.01043535,-0.00191061,0.99994372,0.01190459,
++            -0.99993668,-0.00419281,-0.01044329,-0.04732387,
++            0.00421252,-0.99998938,-0.00186674,-0.00098799,
++            0.0, 0.0, 0.0, 1.0
++            ]
 +        </rosparam>
++       
 +    </node>
 +
 +
