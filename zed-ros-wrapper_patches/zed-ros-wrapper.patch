@@ -1,0 +1,77 @@
+diff --git a/zed_nodelets/src/zed_nodelet/src/zed_wrapper_nodelet.cpp b/zed_nodelets/src/zed_nodelet/src/zed_wrapper_nodelet.cpp
+index 3a008d6..51efe0a 100644
+--- a/zed_nodelets/src/zed_nodelet/src/zed_wrapper_nodelet.cpp
++++ b/zed_nodelets/src/zed_nodelet/src/zed_wrapper_nodelet.cpp
+@@ -2821,7 +2821,7 @@ void ZEDWrapperNodelet::pubSensCallback(const ros::TimerEvent& e) {
+     if (imu_RawSubNumber > 0) {
+         sensor_msgs::ImuPtr imuRawMsg = boost::make_shared<sensor_msgs::Imu>();
+ 
+-        imuRawMsg->header.stamp = mFrameTimestamp; // t;
++        imuRawMsg->header.stamp = ros::Time::now(); //mFrameTimestamp; // t;
+         imuRawMsg->header.frame_id = mImuFrameId;
+         imuRawMsg->angular_velocity.x = sens_data.imu.angular_velocity[0] * DEG2RAD;
+         imuRawMsg->angular_velocity.y = sens_data.imu.angular_velocity[1] * DEG2RAD;
+diff --git a/zed_wrapper/launch/zed_no_tf.launch b/zed_wrapper/launch/zed_no_tf.launch
+index c6514e7..150fada 100644
+--- a/zed_wrapper/launch/zed_no_tf.launch
++++ b/zed_wrapper/launch/zed_no_tf.launch
+@@ -18,9 +18,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ -->
+ <launch>
+     <!-- Camera Model and Name -->
+-    <arg name="camera_name"           default="zed2" /> <!-- The name you want -->
+-    <arg name="camera_model"          default="zed2" /> <!-- 'zed' or 'zedm' or 'zed2' -->
+-    <arg name="node_name"             default="zed_node" />
++    <arg name="camera_name"           default="zedm" /> <!-- The name you want -->
++    <arg name="camera_model"          default="zedm" /> <!-- 'zed' or 'zedm' or 'zed2' -->
++    <arg name="node_name"             default="zedm_node" />
+ 
+     <!-- Load SVO file -->
+     <arg name="svo_file"              default="" /><!-- <arg name="svo_file" default="path/to/svo/file.svo"> -->
+@@ -31,7 +31,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+     <arg name="base_frame"            default="base_link" />
+ 
+     <!-- Publish ZED urdf -->
+-    <arg name="publish_urdf"          default="true" />
++    <arg name="publish_urdf"          default="false" />
+ 
+     <arg name="camera_id"             default="0" />
+     <arg name="gpu_id"                default="-1" />
+diff --git a/zed_wrapper/params/common.yaml b/zed_wrapper/params/common.yaml
+index cd8b97d..5d8b01d 100644
+--- a/zed_wrapper/params/common.yaml
++++ b/zed_wrapper/params/common.yaml
+@@ -16,7 +16,7 @@ auto_whitebalance:          true                                # Dynamic
+ whitebalance_temperature:   42                                  # Dynamic - works only if `auto_whitebalance` is false
+ depth_confidence:           50                                  # Dynamic
+ depth_texture_conf:         100                                 # Dynamic
+-pub_frame_rate:             15.0                                # Dynamic - frequency of publishing of video and depth data
++pub_frame_rate:             30                                  # Dynamic - frequency of publishing of video and depth data
+ point_cloud_freq:           15.0                                # Dynamic - frequency of the pointcloud publishing (equal or less to `grab_frame_rate` value)
+ 
+ general:
+@@ -29,7 +29,7 @@ general:
+     base_frame:                 'base_link'                     # must be equal to the frame_id used in the URDF file
+     verbose:                    false                           # Enable info message by the ZED SDK
+     svo_compression:            2                               # `0`: LOSSLESS, `1`: AVCHD, `2`: HEVC
+-    self_calib:                 true                            # enable/disable self calibration at starting
++    self_calib:                 false                            # enable/disable self calibration at starting
+     camera_flip:                false
+ 
+ video:
+@@ -44,12 +44,12 @@ depth:
+     depth_downsample_factor:    1.0                             # Resample factor for depth data matrices [0.01,1.0] The SDK works with native data sizes, but publishes rescaled matrices (depth map, point cloud, ...)
+ 
+ pos_tracking:
+-    publish_tf:                 true                            # publish `odom -> base_link` TF
+-    publish_map_tf:             true                            # publish `map -> odom` TF
++    publish_tf:                 false                            # publish `odom -> base_link` TF
++    publish_map_tf:             false                            # publish `map -> odom` TF
+     map_frame:                  'map'
+     odometry_frame:             'odom'
+     area_memory_db_path:        ''
+-    area_memory:                true                            # Enable to detect loop closure
++    area_memory:                false                            # Enable to detect loop closure
+     floor_alignment:            false                           # Enable to automatically calculate camera/floor offset
+     initial_base_pose:          [0.0,0.0,0.0, 0.0,0.0,0.0]      # Initial position of the `base_frame` -> [X, Y, Z, R, P, Y]
+     init_odom_with_first_valid_pose: true                       # Enable to initialize the odometry with the first valid pose
