@@ -1,0 +1,18 @@
+<package>
+  <name>octomap</name>
+  <version>1.9.5</version>
+  <description>OctoMap - An Efficient Probabilistic 3D Mapping Framework Based on Octrees.</description>
+  
+  <url type="website">http://octomap.github.io</url>
+  <url type="bugtracker">https://github.com/OctoMap/octomap/issues</url>
+
+  <author email="wurm@informatik.uni-freiburg.de">Kai M. Wurm</author>
+  <author email="armin@hornung.io">Armin Hornung</author>
+  <maintainer email="armin@hornung.io">Armin Hornung</maintainer>
+  <maintainer email="w.merkt+oss@gmail.com">Wolfgang Merkt</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <buildtool_depend>catkin_simple</buildtool_depend>
+
+</package>

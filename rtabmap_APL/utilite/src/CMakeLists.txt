@@ -1,0 +1,53 @@
+
+SET(SRC_UTILITE_SRC_FILES "${RTABMAP_SRC_PATH}/utilite/src")
+SET(SRC_FILES
+    ${SRC_UTILITE_SRC_FILES}/UEventsManager.cpp
+    ${SRC_UTILITE_SRC_FILES}/UEventsHandler.cpp
+    ${SRC_UTILITE_SRC_FILES}/UEventsSender.cpp
+    ${SRC_UTILITE_SRC_FILES}/UFile.cpp
+    ${SRC_UTILITE_SRC_FILES}/UDirectory.cpp
+    ${SRC_UTILITE_SRC_FILES}/UConversion.cpp
+    ${SRC_UTILITE_SRC_FILES}/ULogger.cpp
+    ${SRC_UTILITE_SRC_FILES}/UThread.cpp
+    ${SRC_UTILITE_SRC_FILES}/UTimer.cpp
+    ${SRC_UTILITE_SRC_FILES}/UProcessInfo.cpp
+    ${SRC_UTILITE_SRC_FILES}/UVariant.cpp
+)
+
+SET(INCLUDE_DIRS
+	${SRC_UTILITE_SRC_FILES}/../include
+	${PTHREADS_INCLUDE_DIR}
+)
+
+# Make sure the compiler can find include files from our library.
+INCLUDE_DIRECTORIES(${INCLUDE_DIRS})
+
+cs_add_library(rtabmap_apl_utilite ${SRC_FILES})
+#ADD_LIBRARY(rtabmap_apl_utilite ${SRC_FILES})
+TARGET_LINK_LIBRARIES(rtabmap_apl_utilite ${PTHREADS_LIBRARY})
+
+SET_TARGET_PROPERTIES(
+     rtabmap_apl_utilite
+     PROPERTIES
+      VERSION ${RTABMAP_VERSION}
+      SOVERSION ${RTABMAP_MAJOR_VERSION}.${RTABMAP_MINOR_VERSION}
+)
+
+#cs_install()
+
+INSTALL(TARGETS rtabmap_apl_utilite
+        RUNTIME DESTINATION "${CATKIN_PACKAGE_BIN_DESTINATION}" COMPONENT runtime
+        LIBRARY DESTINATION "${CATKIN_PACKAGE_LIB_DESTINATION}" COMPONENT devel
+        ARCHIVE DESTINATION "${CATKIN_PACKAGE_LIB_DESTINATION}" COMPONENT devel)
+
+install(DIRECTORY ${SRC_UTILITE_SRC_FILES}/../include/ 
+        DESTINATION  ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
+        COMPONENT devel 
+        FILES_MATCHING PATTERN "*.h" PATTERN ".svn" EXCLUDE)
+
+#[[
+install(DIRECTORY ${CATKIN_DEVEL_PREFIX}/lib/
+        DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+        FILES_MATCHING PATTERN "libgrtabmap_apl_utilite*")
+]]
+
