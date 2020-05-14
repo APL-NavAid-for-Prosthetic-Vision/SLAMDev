@@ -833,5 +833,4 @@ install(FILES package.xml DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/${PROJECT_PR
 ]]
 
 cs_export(INCLUDE_DIRS ${CATKIN_DEVEL_PREFIX}/include
-          #LIBRARIES  rtabmap_apl_utilite)
           LIBRARIES rtabmap_apl_core rtabmap_apl_utilite)

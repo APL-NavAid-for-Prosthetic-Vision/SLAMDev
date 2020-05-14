@@ -1,0 +1,138 @@
+<launch>
+
+    <!-- mono or stereo -->
+    <arg name="max_cameras" default="2" />
+    <arg name="use_stereo"  default="true" />
+    <arg name="cam_node_name"  default="zedm_node" />
+
+    <!-- rosbag configuration -->
+    <arg name="playRosbag"  default="false" />
+    <arg name="bag_start"   default="0" /> <!--  -->
+    <arg name="bag"         default="replay.bag" />
+
+    <!-- imu starting thresholds -->
+    <arg name="init_window_time"  default="0.75" /> <!-- default="0.75" Amount of time we will initialize over (seconds) -->
+    <arg name="init_imu_thresh"   default="2.0" />  <!-- defautl="1.5" Variance threshold on our acceleration to be classified as moving-->
+
+    <!-- saving trajectory path and timing information -->
+    <arg name="dosave"      default="false" />
+    <arg name="dotime"      default="false" />
+    <arg name="path_est"    default="/tmp/traj_estimate.txt" /> <!-- TODO: set a user local dir for this data / remote? -->
+    <arg name="path_time"   default="/tmp/traj_timing.txt" /> <!-- TODO: set a user local dir for this data / remote?  -->
+
+
+    <!-- MASTER NODE! -->
+    <node name="run_subscribe_msckf" pkg="ov_msckf" type="run_subscribe_msckf" output="screen" clear_params="true" required="true">
+
+        <!-- bag topics -->
+        <param name="topic_imu"      type="string" value="$(arg cam_node_name)/imu/data_raw" />
+        <param name="topic_camera0"  type="string" value="$(arg cam_node_name)/left_raw/image_raw_color" />
+        <param name="topic_camera1"  type="string" value="$(arg cam_node_name)/right_raw/image_raw_color" />
+
+        <!-- world/filter parameters -->
+        <param name="use_fej"                type="bool"   value="true" />
+        <param name="use_imuavg"             type="bool"   value="true" />
+        <param name="use_rk4int"             type="bool"   value="true" />
+        <param name="use_stereo"             type="bool"   value="$(arg use_stereo)" />
+        <param name="calib_cam_extrinsics"   type="bool"   value="true" />
+        <param name="calib_cam_intrinsics"   type="bool"   value="true" />
+        <param name="calib_cam_timeoffset"   type="bool"   value="true" />
+        <param name="calib_camimu_dt"        type="double" value="0.0" />
+        <param name="max_clones"             type="int"    value="11" />
+        <param name="max_slam"               type="int"    value="75" />  <!-- Max number of estimated SLAM features (75) -->
+        <param name="max_slam_in_update"     type="int"    value="25" /> <!-- Max number of SLAM features we allow to be included in a single EKF update (25 seems to work well) -->
+        <param name="max_msckf_in_update"    type="int"    value="999" /> <!-- Max number of MSCKF features we will use at a given image timestep -->
+        <param name="max_cameras"            type="int"    value="$(arg max_cameras)" />
+        <param name="dt_slam_delay"          type="double" value="3" /> <!-- default = 3; Delay, in seconds, that we should wait from init before we start estimating SLAM features-->
+        <param name="init_window_time"       type="double" value="$(arg init_window_time)" />
+        <param name="init_imu_thresh"        type="double" value="$(arg init_imu_thresh)" />
+        <rosparam param="gravity">[0.0,0.0,9.81]</rosparam>
+        <param name="feat_rep_msckf"         type="string" value="GLOBAL_3D" />
+        <param name="feat_rep_slam"          type="string" value="ANCHORED_FULL_INVERSE_DEPTH" />
+        <param name="feat_rep_aruco"         type="string" value="ANCHORED_FULL_INVERSE_DEPTH" />
+
+        <!-- timing statistics recording -->
+        <param name="record_timing_information"   type="bool"   value="$(arg dotime)" />
+        <param name="record_timing_filepath"      type="string" value="$(arg path_time)" />
+
+        <!-- tracker/extractor properties -->
+        <param name="use_klt"          type="bool"   value="true" />
+        <param name="num_pts"          type="int"    value="150" /> <!-- 150 -->
+        <param name="fast_threshold"   type="int"    value="15" /> <!-- 15 ; intesity pix to consider it is a corner -->
+        <param name="grid_x"           type="int"    value="5" /> <!-- 5 -->
+        <param name="grid_y"           type="int"    value="5" /> <!-- 3 -->
+        <param name="min_px_dist"      type="int"    value="10" /> <!-- 10 -->
+        <param name="knn_ratio"        type="double" value="0.80" /> <!-- 0.70 -->
+
+        <!-- aruco tag/mapping properties -->
+        <param name="use_aruco"        type="bool"   value="true" />
+        <param name="num_aruco"        type="int"    value="1024" />
+        <param name="downsize_aruco"   type="bool"   value="true" />
+
+        <!-- sensor noise values / update -->
+        <param name="up_msckf_sigma_px"            type="double"   value="5" />
+        <param name="up_msckf_chi2_multipler"      type="double"   value="1" />
+        <param name="up_slam_sigma_px"             type="double"   value="5" />
+        <param name="up_slam_chi2_multipler"       type="double"   value="1" />
+        <param name="up_aruco_sigma_px"            type="double"   value="5" />
+        <param name="up_aruco_chi2_multipler"      type="double"   value="1" />
+
+        <param name="accelerometer_noise_density"  type="double"   value="0.00395942" /> <!-- 0.00395942 -->
+        <param name="accelerometer_random_walk"    type="double"   value="0.00072014" /> <!-- 0.00072014 -->
+        <param name="gyroscope_noise_density"      type="double"   value="0.00024213" /> <!-- 0.00024213 -->
+        <param name="gyroscope_random_walk"        type="double"   value="1.9393e-05" /> <!-- 1.9393e-05 -->
+        
+        <!-- camera intrinsics  -->
+        <rosparam param="cam0_wh">[1280, 720]</rosparam> <!-- HD720 [width, height]  -->
+        <rosparam param="cam1_wh">[1280, 720]</rosparam> <!-- HD720 [width, height]  -->
+        <param name="cam0_is_fisheye" type="bool" value="false" />
+        <param name="cam1_is_fisheye" type="bool" value="false" />
+        <!-- topic : left_raw/image_raw_color; structure definition : k [f_x,f_y,C_x,C_y]; d = [k1,k2,p1,p2]  -->
+        <rosparam param="cam0_k">[699.0482567219458,699.7912033576312,646.478720289396,359.9859185103377]</rosparam> 
+        <rosparam param="cam0_d">[-0.1703203792393436,0.01270208566980181,0.00023405074342896674,-0.0003867240549587297]</rosparam>
+        <!-- topic: right_raw/image_raw_color -->
+        <rosparam param="cam1_k">[694.517849718879,695.7644463155021,641.9079332717591,365.0784910700376]</rosparam>
+        <rosparam param="cam1_d">[-0.1733586480679466,0.01765087454653626,1.5288142501015602e-05,-0.0019590321046415744]</rosparam>
+        
+        <!-- camera extrinsics : camera X to IMU (inertial reference frame) -->
+        <rosparam param="T_C0toI">
+            [
+            -0.01080233,0.00183858,0.99993996,0.01220425,
+            -0.99993288,-0.00420947,-0.01079452,0.0146056,
+            0.00418937,-0.99998945,0.00188393,-0.00113692,
+            0.0, 0.0, 0.0, 1.0
+            ]
+        </rosparam>
+        <rosparam param="T_C1toI">
+            [
+            -0.01043535,-0.00191061,0.99994372,0.01190459,
+            -0.99993668,-0.00419281,-0.01044329,-0.04732387,
+            0.00421252,-0.99998938,-0.00186674,-0.00098799,
+            0.0, 0.0, 0.0, 1.0
+            ]
+        </rosparam>
+       
+    </node>
+
+
+    <!-- play the dataset or start stereo camera -->
+    <group if="$(arg playRosbag)">
+        <node pkg="rosbag" type="play" name="rosbag" args="-d 1 -s $(arg bag_start) $(arg bag)" required="true"/>
+    </group>
+
+    <group unless="$(arg playRosbag)" >
+        <include file="$(find zed_wrapper)/launch/zed_no_tf.launch" ns="run_subscribe_msckf" />   
+    </group>
+
+
+    <!-- record the trajectory if enabled -->
+    <group if="$(arg dosave)">
+        <node name="recorder_estimate" pkg="ov_eval" type="pose_to_file" output="screen" required="true">
+            <param name="topic"      type="str" value="/ov_msckf/poseimu" />
+            <param name="topic_type" type="str" value="PoseWithCovarianceStamped" />
+            <param name="output"     type="str" value="$(arg path_est)" />
+        </node>
+    </group>
+
+
+</launch>

@@ -1,0 +1,28 @@
+<package>
+    <!-- Package Information -->
+    <name>openvins_apl</name>
+    <version>1.0.0</version>
+    <description>
+        Implementation of the MSCKF.
+    </description>
+
+    <!-- Original Code Authors of open_vins -->
+    <author email="pgeneva@udel.edu">Patrick Geneva</author>
+    <author email="keck@udel.edu">Kevin Eckenhoff</author>
+    <maintainer email="pgeneva@udel.edu">Patrick Geneva</maintainer>
+
+    <!-- Licensing -->
+    <license>GNU General Public License v3.0</license>
+
+    <!-- Modified version : openvins_apl -->
+    <author email="nicolas.norena@jhuapl.edu">Nicolas Norena-Acosta</author>
+    <maintainer email="nicolas.norena@jhuapl.edu">PNicolas Norena-Acosta</maintainer>
+
+    <!-- Dependencies needed to compile this package. -->
+    <build_depend>cmake_modules</build_depend>
+    <build_depend>ov_core_apl</build_depend>
+    <build_depend>ov_msckf_apl</build_depend>
+
+    
+    
+</package>
