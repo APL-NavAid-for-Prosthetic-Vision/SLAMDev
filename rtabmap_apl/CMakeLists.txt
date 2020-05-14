@@ -20,9 +20,8 @@ ENDIF(POLICY CMP0043)
 
 LIST(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/CMakeModules)
 
-find_package(catkin_simple REQUIRED)
-
-catkin_simple()
+# Find catkin (the ROS build system)
+find_package(catkin REQUIRED COMPONENTS g2o ceres libpcl-all-dev octomap)
 
 ####### COMPILATION PARAMS #######
 # In case of Makefiles if the user does not setup CMAKE_BUILD_TYPE, assume it's Release:
@@ -57,13 +56,18 @@ IF(CMAKE_COMPILER_IS_GNUCXX)
   SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmessage-length=0")
 ENDIF(CMAKE_COMPILER_IS_GNUCXX)
 
+####### Build libraries as shared or static #######
+
 SET(RTABMAP_SRC_PATH ${PROJECT_SOURCE_DIR}/rtabmap)
 MESSAGE(STATUS "RTABMAP_SRC_PATH= ${RTABMAP_SRC_PATH}")
 
-####### Build libraries as shared or static #######
-OPTION( BUILD_SHARED_LIBS "Set to OFF to build static libraries" ON )
-
-include(ExternalProject)
+catkin_package(
+         CATKIN_DEPENDS g2o ceres libpcl-all-dev octomap
+         INCLUDE_DIRS ${RTABMAP_SRC_PATH}/utilite/include
+                      ${RTABMAP_SRC_PATH}/corelib/include
+                      ${CATKIN_DEVEL_PREFIX}/include
+         LIBRARIES rtabmap_apl_core rtabmap_apl_utilite
+)
 
 file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/include)
 file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/bin)
@@ -760,8 +764,6 @@ IF(NOT (OpenCV_FOUND AND NOT (OpenCV_VERSION_MAJOR LESS 3)))
 ENDIF(NOT (OpenCV_FOUND AND NOT (OpenCV_VERSION_MAJOR LESS 3)))
 CONFIGURE_FILE(rtabmap/Version.h.in ${CATKIN_DEVEL_PREFIX}/include/rtabmap_apl/rtabmap/core/Version.h)
 
-#
-#
 ADD_SUBDIRECTORY( utilite )
 ADD_SUBDIRECTORY( corelib )
 
@@ -830,7 +832,8 @@ install(FILES
 
 ### Install package.xml for catkin
 install(FILES package.xml DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/${PROJECT_PREFIX}")
-]]
+
 
 cs_export(INCLUDE_DIRS ${CATKIN_DEVEL_PREFIX}/include
           LIBRARIES rtabmap_apl_core rtabmap_apl_utilite)
+]]

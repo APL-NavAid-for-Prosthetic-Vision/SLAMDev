@@ -1,136 +1,136 @@
 
-SET(SRC_ROOT_FILES "${RTABMAP_SRC_PATH}/corelib")
-SET(SRC_ROOT_SRC_FILES "${SRC_ROOT_FILES}/src")
+SET(RTAB_CORELIBS_FILES "${RTABMAP_SRC_PATH}/corelib")
+SET(CORELIBS_SRC_FILES "${RTAB_CORELIBS_FILES}/src")
 SET(SRC_FILES
-    ${SRC_ROOT_SRC_FILES}/Rtabmap.cpp
-    ${SRC_ROOT_SRC_FILES}/RtabmapThread.cpp
+    ${CORELIBS_SRC_FILES}/Rtabmap.cpp
+    ${CORELIBS_SRC_FILES}/RtabmapThread.cpp
     
-    ${SRC_ROOT_SRC_FILES}/Statistics.cpp
+    ${CORELIBS_SRC_FILES}/Statistics.cpp
 
-    ${SRC_ROOT_SRC_FILES}/Memory.cpp
+    ${CORELIBS_SRC_FILES}/Memory.cpp
     
-    ${SRC_ROOT_SRC_FILES}/DBDriver.cpp
-    ${SRC_ROOT_SRC_FILES}/DBDriverSqlite3.cpp
-    ${SRC_ROOT_SRC_FILES}/DBReader.cpp
+    ${CORELIBS_SRC_FILES}/DBDriver.cpp
+    ${CORELIBS_SRC_FILES}/DBDriverSqlite3.cpp
+    ${CORELIBS_SRC_FILES}/DBReader.cpp
     
-    ${SRC_ROOT_SRC_FILES}/Recovery.cpp
+    ${CORELIBS_SRC_FILES}/Recovery.cpp
     
-    ${SRC_ROOT_SRC_FILES}/Camera.cpp
-    ${SRC_ROOT_SRC_FILES}/CameraThread.cpp
-    ${SRC_ROOT_SRC_FILES}/CameraModel.cpp
+    ${CORELIBS_SRC_FILES}/Camera.cpp
+    ${CORELIBS_SRC_FILES}/CameraThread.cpp
+    ${CORELIBS_SRC_FILES}/CameraModel.cpp
     
-    ${SRC_ROOT_SRC_FILES}/camera/CameraFreenect.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraFreenect2.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraImages.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraK4W2.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraK4A.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraOpenni.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraOpenNI2.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraOpenNICV.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraRealSense.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraRealSense2.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraRGBDImages.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraStereoDC1394.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraStereoFlyCapture2.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraStereoImages.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraStereoVideo.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraStereoZed.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraStereoTara.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraVideo.cpp
-    ${SRC_ROOT_SRC_FILES}/camera/CameraMyntEye.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraFreenect.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraFreenect2.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraImages.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraK4W2.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraK4A.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraOpenni.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraOpenNI2.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraOpenNICV.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraRealSense.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraRealSense2.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraRGBDImages.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraStereoDC1394.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraStereoFlyCapture2.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraStereoImages.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraStereoVideo.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraStereoZed.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraStereoTara.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraVideo.cpp
+    ${CORELIBS_SRC_FILES}/camera/CameraMyntEye.cpp
     
-    ${SRC_ROOT_SRC_FILES}/EpipolarGeometry.cpp
-    ${SRC_ROOT_SRC_FILES}/VisualWord.cpp
-    ${SRC_ROOT_SRC_FILES}/VWDictionary.cpp
-    ${SRC_ROOT_SRC_FILES}/BayesFilter.cpp
-    ${SRC_ROOT_SRC_FILES}/Parameters.cpp
-    ${SRC_ROOT_SRC_FILES}/Signature.cpp
-    ${SRC_ROOT_SRC_FILES}/Features2d.cpp
-    ${SRC_ROOT_SRC_FILES}/Transform.cpp
-    ${SRC_ROOT_SRC_FILES}/GeodeticCoords.cpp
+    ${CORELIBS_SRC_FILES}/EpipolarGeometry.cpp
+    ${CORELIBS_SRC_FILES}/VisualWord.cpp
+    ${CORELIBS_SRC_FILES}/VWDictionary.cpp
+    ${CORELIBS_SRC_FILES}/BayesFilter.cpp
+    ${CORELIBS_SRC_FILES}/Parameters.cpp
+    ${CORELIBS_SRC_FILES}/Signature.cpp
+    ${CORELIBS_SRC_FILES}/Features2d.cpp
+    ${CORELIBS_SRC_FILES}/Transform.cpp
+    ${CORELIBS_SRC_FILES}/GeodeticCoords.cpp
     
-    ${SRC_ROOT_SRC_FILES}/util2d.cpp
+    ${CORELIBS_SRC_FILES}/util2d.cpp
     
-    ${SRC_ROOT_SRC_FILES}/util3d.cpp
-    ${SRC_ROOT_SRC_FILES}/util3d_filtering.cpp
-    ${SRC_ROOT_SRC_FILES}/util3d_mapping.cpp
-    ${SRC_ROOT_SRC_FILES}/util3d_transforms.cpp
-    ${SRC_ROOT_SRC_FILES}/util3d_registration.cpp
-    ${SRC_ROOT_SRC_FILES}/util3d_surface.cpp
-    ${SRC_ROOT_SRC_FILES}/util3d_features.cpp
-    ${SRC_ROOT_SRC_FILES}/util3d_correspondences.cpp
-    ${SRC_ROOT_SRC_FILES}/util3d_motion_estimation.cpp
+    ${CORELIBS_SRC_FILES}/util3d.cpp
+    ${CORELIBS_SRC_FILES}/util3d_filtering.cpp
+    ${CORELIBS_SRC_FILES}/util3d_mapping.cpp
+    ${CORELIBS_SRC_FILES}/util3d_transforms.cpp
+    ${CORELIBS_SRC_FILES}/util3d_registration.cpp
+    ${CORELIBS_SRC_FILES}/util3d_surface.cpp
+    ${CORELIBS_SRC_FILES}/util3d_features.cpp
+    ${CORELIBS_SRC_FILES}/util3d_correspondences.cpp
+    ${CORELIBS_SRC_FILES}/util3d_motion_estimation.cpp
     
-    ${SRC_ROOT_SRC_FILES}/SensorData.cpp
-    ${SRC_ROOT_SRC_FILES}/Graph.cpp
-    ${SRC_ROOT_SRC_FILES}/Compression.cpp
-    ${SRC_ROOT_SRC_FILES}/Link.cpp
-    ${SRC_ROOT_SRC_FILES}/LaserScan.cpp
+    ${CORELIBS_SRC_FILES}/SensorData.cpp
+    ${CORELIBS_SRC_FILES}/Graph.cpp
+    ${CORELIBS_SRC_FILES}/Compression.cpp
+    ${CORELIBS_SRC_FILES}/Link.cpp
+    ${CORELIBS_SRC_FILES}/LaserScan.cpp
     
-    ${SRC_ROOT_SRC_FILES}/Optimizer.cpp
-    ${SRC_ROOT_SRC_FILES}/optimizer/OptimizerTORO.cpp
-    ${SRC_ROOT_SRC_FILES}/optimizer/OptimizerG2O.cpp
-    ${SRC_ROOT_SRC_FILES}/optimizer/OptimizerGTSAM.cpp
-    ${SRC_ROOT_SRC_FILES}/optimizer/OptimizerCVSBA.cpp
-    ${SRC_ROOT_SRC_FILES}/optimizer/OptimizerCeres.cpp
-    ${SRC_ROOT_SRC_FILES}/
-    ${SRC_ROOT_SRC_FILES}/Registration.cpp
-    ${SRC_ROOT_SRC_FILES}/RegistrationIcp.cpp
-    ${SRC_ROOT_SRC_FILES}/RegistrationVis.cpp
+    ${CORELIBS_SRC_FILES}/Optimizer.cpp
+    ${CORELIBS_SRC_FILES}/optimizer/OptimizerTORO.cpp
+    ${CORELIBS_SRC_FILES}/optimizer/OptimizerG2O.cpp
+    ${CORELIBS_SRC_FILES}/optimizer/OptimizerGTSAM.cpp
+    ${CORELIBS_SRC_FILES}/optimizer/OptimizerCVSBA.cpp
+    ${CORELIBS_SRC_FILES}/optimizer/OptimizerCeres.cpp
+    ${CORELIBS_SRC_FILES}/
+    ${CORELIBS_SRC_FILES}/Registration.cpp
+    ${CORELIBS_SRC_FILES}/RegistrationIcp.cpp
+    ${CORELIBS_SRC_FILES}/RegistrationVis.cpp
     
-    ${SRC_ROOT_SRC_FILES}/Odometry.cpp
-    ${SRC_ROOT_SRC_FILES}/OdometryThread.cpp
-    ${SRC_ROOT_SRC_FILES}/odometry/OdometryF2M.cpp
-    ${SRC_ROOT_SRC_FILES}/odometry/OdometryMono.cpp
-    ${SRC_ROOT_SRC_FILES}/odometry/OdometryF2F.cpp
-    ${SRC_ROOT_SRC_FILES}/odometry/OdometryFovis.cpp
-    ${SRC_ROOT_SRC_FILES}/odometry/OdometryViso2.cpp
-    ${SRC_ROOT_SRC_FILES}/odometry/OdometryDVO.cpp
-    ${SRC_ROOT_SRC_FILES}/odometry/OdometryOkvis.cpp
-    ${SRC_ROOT_SRC_FILES}/odometry/OdometryORBSLAM2.cpp
-    ${SRC_ROOT_SRC_FILES}/odometry/OdometryLOAM.cpp
-    ${SRC_ROOT_SRC_FILES}/odometry/OdometryMSCKF.cpp
-    ${SRC_ROOT_SRC_FILES}/odometry/OdometryVINS.cpp
+    ${CORELIBS_SRC_FILES}/Odometry.cpp
+    ${CORELIBS_SRC_FILES}/OdometryThread.cpp
+    ${CORELIBS_SRC_FILES}/odometry/OdometryF2M.cpp
+    ${CORELIBS_SRC_FILES}/odometry/OdometryMono.cpp
+    ${CORELIBS_SRC_FILES}/odometry/OdometryF2F.cpp
+    ${CORELIBS_SRC_FILES}/odometry/OdometryFovis.cpp
+    ${CORELIBS_SRC_FILES}/odometry/OdometryViso2.cpp
+    ${CORELIBS_SRC_FILES}/odometry/OdometryDVO.cpp
+    ${CORELIBS_SRC_FILES}/odometry/OdometryOkvis.cpp
+    ${CORELIBS_SRC_FILES}/odometry/OdometryORBSLAM2.cpp
+    ${CORELIBS_SRC_FILES}/odometry/OdometryLOAM.cpp
+    ${CORELIBS_SRC_FILES}/odometry/OdometryMSCKF.cpp
+    ${CORELIBS_SRC_FILES}/odometry/OdometryVINS.cpp
     
-    ${SRC_ROOT_SRC_FILES}/IMUThread.cpp
-    ${SRC_ROOT_SRC_FILES}/IMUFilter.cpp
-    ${SRC_ROOT_SRC_FILES}/imufilter/ComplementaryFilter.cpp
+    ${CORELIBS_SRC_FILES}/IMUThread.cpp
+    ${CORELIBS_SRC_FILES}/IMUFilter.cpp
+    ${CORELIBS_SRC_FILES}/imufilter/ComplementaryFilter.cpp
     
-    ${SRC_ROOT_SRC_FILES}/Stereo.cpp
-    ${SRC_ROOT_SRC_FILES}/StereoDense.cpp
-    ${SRC_ROOT_SRC_FILES}/StereoCameraModel.cpp
-    ${SRC_ROOT_SRC_FILES}/stereo/StereoBM.cpp
-    ${SRC_ROOT_SRC_FILES}/stereo/StereoSGBM.cpp
+    ${CORELIBS_SRC_FILES}/Stereo.cpp
+    ${CORELIBS_SRC_FILES}/StereoDense.cpp
+    ${CORELIBS_SRC_FILES}/StereoCameraModel.cpp
+    ${CORELIBS_SRC_FILES}/stereo/StereoBM.cpp
+    ${CORELIBS_SRC_FILES}/stereo/StereoSGBM.cpp
     
-    ${SRC_ROOT_SRC_FILES}/OccupancyGrid.cpp
+    ${CORELIBS_SRC_FILES}/OccupancyGrid.cpp
     
-    ${SRC_ROOT_SRC_FILES}/MarkerDetector.cpp
+    ${CORELIBS_SRC_FILES}/MarkerDetector.cpp
     
-    ${SRC_ROOT_SRC_FILES}/GainCompensator.cpp
+    ${CORELIBS_SRC_FILES}/GainCompensator.cpp
 
-    ${SRC_ROOT_SRC_FILES}/rtflann/ext/lz4.c
-    ${SRC_ROOT_SRC_FILES}/rtflann/ext/lz4hc.c
-    ${SRC_ROOT_SRC_FILES}/FlannIndex.cpp
+    ${CORELIBS_SRC_FILES}/rtflann/ext/lz4.c
+    ${CORELIBS_SRC_FILES}/rtflann/ext/lz4hc.c
+    ${CORELIBS_SRC_FILES}/FlannIndex.cpp
     
     #clams stuff
-    ${SRC_ROOT_SRC_FILES}/clams/discrete_depth_distortion_model_helpers.cpp
-    ${SRC_ROOT_SRC_FILES}/clams/discrete_depth_distortion_model.cpp
-    ${SRC_ROOT_SRC_FILES}/clams/frame_projector.cpp
-    ${SRC_ROOT_SRC_FILES}/clams/slam_calibrator.cpp
+    ${CORELIBS_SRC_FILES}/clams/discrete_depth_distortion_model_helpers.cpp
+    ${CORELIBS_SRC_FILES}/clams/discrete_depth_distortion_model.cpp
+    ${CORELIBS_SRC_FILES}/clams/frame_projector.cpp
+    ${CORELIBS_SRC_FILES}/clams/slam_calibrator.cpp
     
-    ${SRC_ROOT_SRC_FILES}/opencv/ORBextractor.cc
+    ${CORELIBS_SRC_FILES}/opencv/ORBextractor.cc
 )
 
 IF(OpenCV_VERSION_MAJOR EQUAL 2)
 SET(SRC_FILES
     ${SRC_FILES}
-    ${SRC_ROOT_SRC_FILES}/opencv/Orb.cpp
+    ${CORELIBS_SRC_FILES}/opencv/Orb.cpp
 )
 ENDIF(OpenCV_VERSION_MAJOR EQUAL 2)
 
 SET(SRC_FILES
     ${SRC_FILES}
-    ${SRC_ROOT_SRC_FILES}/opencv/solvepnp.cpp
+    ${CORELIBS_SRC_FILES}/opencv/solvepnp.cpp
 )
 
 # to get includes in visual studio
@@ -146,7 +146,6 @@ SET(INCLUDE_DIRS
 	${RTABMAP_SRC_PATH}/corelib/include/
 	${CATKIN_DEVEL_PREFIX}/include/rtabmap_apl/
 	${CATKIN_DEVEL_PREFIX}/include/
-	${SRC_ROOT_SRC_FILES}
 	${OpenCV_INCLUDE_DIRS}
 	${PCL_INCLUDE_DIRS}
 	${ZLIB_INCLUDE_DIRS}
@@ -172,10 +171,10 @@ IF(Sqlite3_FOUND)
 ELSE()
 	SET(SRC_FILES
 		${SRC_FILES}
-		${SRC_ROOT_SRC_FILES}/sqlite3/sqlite3.c
+		${CORELIBS_SRC_FILES}/sqlite3/sqlite3.c
 	)
 	 SET(INCLUDE_DIRS
-	    ${SRC_ROOT_SRC_FILES}/sqlite3
+	    ${CORELIBS_SRC_FILES}/sqlite3
 		${INCLUDE_DIRS}
 	)
 ENDIF()
@@ -187,11 +186,11 @@ IF(TORCH_FOUND)
 	)
 	SET(SRC_FILES
 		${SRC_FILES}
-		${SRC_ROOT_SRC_FILES}/superpoint_torch/SuperPoint.cc
+		${CORELIBS_SRC_FILES}/superpoint_torch/SuperPoint.cc
 	)
 	 SET(INCLUDE_DIRS
 	    ${TORCH_INCLUDE_DIRS}
-	    ${SRC_ROOT_SRC_FILES}/superpoint_torch
+	    ${CORELIBS_SRC_FILES}/superpoint_torch
 		${INCLUDE_DIRS}
 	)
 ENDIF(TORCH_FOUND)
@@ -203,11 +202,11 @@ IF(Python3_FOUND)
 	)
 	SET(SRC_FILES
 		${SRC_FILES}
-		${SRC_ROOT_SRC_FILES}/superglue_pytorch/SuperGlue.cpp
+		${CORELIBS_SRC_FILES}/superglue_pytorch/SuperGlue.cpp
 	)
 	 SET(INCLUDE_DIRS
 	    ${TORCH_INCLUDE_DIRS}
-	    ${SRC_ROOT_SRC_FILES}/superglue_pytorch
+	    ${CORELIBS_SRC_FILES}/superglue_pytorch
 		${INCLUDE_DIRS}
 	)
 ENDIF(Python3_FOUND)
@@ -339,12 +338,12 @@ ENDIF(mynteye_FOUND)
 IF(WITH_TORO)
 	SET(SRC_FILES
     	${SRC_FILES}
-		${SRC_ROOT_SRC_FILES}/optimizer/toro3d/posegraph3.cpp
-		${SRC_ROOT_SRC_FILES}/optimizer/toro3d/treeoptimizer3_iteration.cpp
-		${SRC_ROOT_SRC_FILES}/optimizer/toro3d/treeoptimizer3.cpp
+		${CORELIBS_SRC_FILES}/optimizer/toro3d/posegraph3.cpp
+		${CORELIBS_SRC_FILES}/optimizer/toro3d/treeoptimizer3_iteration.cpp
+		${CORELIBS_SRC_FILES}/optimizer/toro3d/treeoptimizer3.cpp
 	
-		${SRC_ROOT_SRC_FILES}/optimizer/toro3d/posegraph2.cpp
-		${SRC_ROOT_SRC_FILES}/optimizer/toro3d/treeoptimizer2.cpp
+		${CORELIBS_SRC_FILES}/optimizer/toro3d/posegraph2.cpp
+		${CORELIBS_SRC_FILES}/optimizer/toro3d/treeoptimizer2.cpp
 	)
 ENDIF(WITH_TORO)
 
@@ -359,16 +358,16 @@ IF(G2O_FOUND)
 	)
 	SET(SRC_FILES
     	${SRC_FILES}
-		${SRC_ROOT_SRC_FILES}/optimizer/g2o/edge_se3_xyzprior.cpp
+		${CORELIBS_SRC_FILES}/optimizer/g2o/edge_se3_xyzprior.cpp
 	)
 	IF(WITH_VERTIGO)
 		SET(SRC_FILES
     		${SRC_FILES}
-			${SRC_ROOT_SRC_FILES}/optimizer/vertigo/g2o/edge_se2Switchable.cpp
-			${SRC_ROOT_SRC_FILES}/optimizer/vertigo/g2o/edge_se3Switchable.cpp
-			${SRC_ROOT_SRC_FILES}/optimizer/vertigo/g2o/edge_switchPrior.cpp
-			${SRC_ROOT_SRC_FILES}/optimizer/vertigo/g2o/types_g2o_robust.cpp
-			${SRC_ROOT_SRC_FILES}/optimizer/vertigo/g2o/vertex_switchLinear.cpp
+			${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/edge_se2Switchable.cpp
+			${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/edge_se3Switchable.cpp
+			${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/edge_switchPrior.cpp
+			${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/types_g2o_robust.cpp
+			${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/vertex_switchLinear.cpp
 		)
 	ENDIF(WITH_VERTIGO)
 ENDIF(G2O_FOUND)
@@ -460,7 +459,7 @@ IF(octomap_FOUND)
 	)
 	SET(SRC_FILES
     	${SRC_FILES}
-		${SRC_ROOT_SRC_FILES}/OctoMap.cpp
+		${CORELIBS_SRC_FILES}/OctoMap.cpp
 	)
 ENDIF(octomap_FOUND)
 
@@ -569,7 +568,7 @@ IF(GTSAM_FOUND)
 	ENDIF()
 	SET(SRC_FILES
     	${SRC_FILES}
-		${SRC_ROOT_SRC_FILES}/optimizer/gtsam/GravityFactor.cpp
+		${CORELIBS_SRC_FILES}/optimizer/gtsam/GravityFactor.cpp
 	)
 	IF(WIN32)
 		# GTSAM should be built in STATIC on Windows to avoid "error C2338: THIS_METHOD_IS_ONLY_FOR_1x1_EXPRESSIONS" when building GTSAM
@@ -584,7 +583,7 @@ ENDIF(GTSAM_FOUND)
 IF(WITH_MADGWICK)
 	SET(SRC_FILES
 		${SRC_FILES}
-		${SRC_ROOT_SRC_FILES}/imufilter/MadgwickFilter.cpp
+		${CORELIBS_SRC_FILES}/imufilter/MadgwickFilter.cpp
 	)
 ENDIF(WITH_MADGWICK)
 
@@ -592,7 +591,7 @@ ENDIF(WITH_MADGWICK)
 # Generate resources files
 ####################################
 file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/resources)
-CONFIGURE_FILE(${SRC_ROOT_SRC_FILES}/resources/DatabaseSchema.sql.in ${CATKIN_DEVEL_PREFIX}/resources/DatabaseSchema.sql)
+CONFIGURE_FILE(${CORELIBS_SRC_FILES}/resources/DatabaseSchema.sql.in ${CATKIN_DEVEL_PREFIX}/resources/DatabaseSchema.sql)
 
 SET(R
 	${CATKIN_DEVEL_PREFIX}/resources/DatabaseSchema.sql
@@ -623,14 +622,11 @@ ADD_CUSTOM_COMMAND(
 add_definitions(${PCL_DEFINITIONS})
 
 
-# Make sure the compiler can find include files from our library.
-INCLUDE_DIRECTORIES(${INCLUDE_DIRS})
-
 # Add binary that is built from the source file "main.cpp".
 # The extension is automatically found.
-#ADD_LIBRARY(rtabmap_core ${SRC_FILES} ${RESOURCES_HEADERS})
-cs_add_library(rtabmap_apl_core  ${SRC_FILES} ${RESOURCES_HEADERS})
+ADD_LIBRARY(rtabmap_apl_core SHARED ${SRC_FILES} ${RESOURCES_HEADERS})
 TARGET_LINK_LIBRARIES(rtabmap_apl_core rtabmap_apl_utilite ${LIBRARIES})
+TARGET_INCLUDE_DIRECTORIES(rtabmap_apl_core PUBLIC ${INCLUDE_DIRS})
 
 SET_TARGET_PROPERTIES(
 	rtabmap_apl_core
@@ -639,14 +635,13 @@ SET_TARGET_PROPERTIES(
      SOVERSION ${RTABMAP_MAJOR_VERSION}.${RTABMAP_MINOR_VERSION}
 )
 
-#cs_install()
-
+#[[
 INSTALL(TARGETS rtabmap_apl_core
         RUNTIME DESTINATION "${CATKIN_PACKAGE_BIN_DESTINATION}" COMPONENT runtime
         LIBRARY DESTINATION "${CATKIN_PACKAGE_LIB_DESTINATION}" COMPONENT devel
         ARCHIVE DESTINATION "${CATKIN_PACKAGE_LIB_DESTINATION}" COMPONENT devel)
 		
-install(DIRECTORY ${SRC_ROOT_FILES}/include/ 
+install(DIRECTORY ${RTAB_CORELIBS_FILES}/include/ 
 		DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
 		COMPONENT devel 
 		FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp" 
@@ -658,7 +653,7 @@ install(DIRECTORY ${CATKIN_DEVEL_PREFIX}/include/
 		FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp" 
 		PATTERN ".svn" EXCLUDE)
 
-#[[
+
 install(DIRECTORY ${CATKIN_DEVEL_PREFIX}/lib/
         DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
         FILES_MATCHING PATTERN "libgrtabmap_apl_core*")
