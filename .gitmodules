@@ -1,9 +1,9 @@
-[submodule "open_vins"]
-	path = openVINS_apl/open_vins/open_vins
-	url = https://github.com/rpng/open_vins.git
 [submodule "rtabmap"]
 	path = rtabmap_APL/rtabmap
 	url = https://github.com/introlab/rtabmap.git
-[submodule "rtabmap_APL/dependencies/catkin_simple"]
-	path = rtabmap_APL/dependencies/catkin_simple
+[submodule "dependencies/catkin_simple"]
+	path = dependencies/catkin_simple
 	url = https://github.com/catkin/catkin_simple.git
+[submodule "openVINS_apl/open_vins"]
+	path = openVINS_apl/open_vins
+	url = https://github.com/rpng/open_vins.git
