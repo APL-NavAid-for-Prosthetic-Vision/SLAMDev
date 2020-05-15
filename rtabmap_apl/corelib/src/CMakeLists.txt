@@ -127,7 +127,6 @@ SET(SRC_FILES
     ${CORELIBS_SRC_FILES}/opencv/Orb.cpp
 )
 ENDIF(OpenCV_VERSION_MAJOR EQUAL 2)
-
 SET(SRC_FILES
     ${SRC_FILES}
     ${CORELIBS_SRC_FILES}/opencv/solvepnp.cpp
@@ -136,21 +135,19 @@ SET(SRC_FILES
 # to get includes in visual studio
 IF(MSVC)
     FILE(GLOB HEADERS
-       ../include/${PROJECT_PREFIX}/core/*.h
+		${CORELIBS_SRC_FILES}../include/${PROJECT_PREFIX}/core/*.h
     )
     SET(SRC_FILES ${SRC_FILES} ${HEADERS})
 ENDIF(MSVC)
 
 SET(INCLUDE_DIRS
-    ${RTABMAP_SRC_PATH}/utilite/include/
-	${RTABMAP_SRC_PATH}/corelib/include/
-	${CATKIN_DEVEL_PREFIX}/include/rtabmap_apl/
-	${CATKIN_DEVEL_PREFIX}/include/
-	${OpenCV_INCLUDE_DIRS}
+    ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/utilite/include
+	${CORELIBS_SRC_FILES}/../include
+	${CORELIBS_SRC_FILES}
+	${CMAKE_CURRENT_BINARY_DIR}
+    ${OpenCV_INCLUDE_DIRS}
 	${PCL_INCLUDE_DIRS}
 	${ZLIB_INCLUDE_DIRS}
-	#${CMAKE_CURRENT_SOURCE_DIR}
-	#${CMAKE_CURRENT_BINARY_DIR}
 )
 
 SET(LIBRARIES
@@ -174,7 +171,7 @@ ELSE()
 		${CORELIBS_SRC_FILES}/sqlite3/sqlite3.c
 	)
 	 SET(INCLUDE_DIRS
-	    ${CORELIBS_SRC_FILES}/sqlite3
+	 	${CORELIBS_SRC_FILES}/sqlite3
 		${INCLUDE_DIRS}
 	)
 ENDIF()
@@ -210,6 +207,8 @@ IF(Python3_FOUND)
 		${INCLUDE_DIRS}
 	)
 ENDIF(Python3_FOUND)
+
+
 
 IF(Freenect_FOUND)
 	IF(Freenect_DASH_INCLUDES)
@@ -357,17 +356,17 @@ IF(G2O_FOUND)
 		${G2O_LIBRARIES}
 	)
 	SET(SRC_FILES
-    	${SRC_FILES}
-		${CORELIBS_SRC_FILES}/optimizer/g2o/edge_se3_xyzprior.cpp
+    		${SRC_FILES}
+			${CORELIBS_SRC_FILES}/optimizer/g2o/edge_se3_xyzprior.cpp
 	)
 	IF(WITH_VERTIGO)
 		SET(SRC_FILES
-    		${SRC_FILES}
-			${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/edge_se2Switchable.cpp
-			${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/edge_se3Switchable.cpp
-			${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/edge_switchPrior.cpp
-			${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/types_g2o_robust.cpp
-			${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/vertex_switchLinear.cpp
+    			${SRC_FILES}
+				${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/edge_se2Switchable.cpp
+				${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/edge_se3Switchable.cpp
+				${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/edge_switchPrior.cpp
+				${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/types_g2o_robust.cpp
+				${CORELIBS_SRC_FILES}/optimizer/vertigo/g2o/vertex_switchLinear.cpp
 		)
 	ENDIF(WITH_VERTIGO)
 ENDIF(G2O_FOUND)
@@ -590,11 +589,10 @@ ENDIF(WITH_MADGWICK)
 ####################################
 # Generate resources files
 ####################################
-file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/resources)
-CONFIGURE_FILE(${CORELIBS_SRC_FILES}/resources/DatabaseSchema.sql.in ${CATKIN_DEVEL_PREFIX}/resources/DatabaseSchema.sql)
+CONFIGURE_FILE(${CORELIBS_SRC_FILES}/resources/DatabaseSchema.sql.in ${CORELIBS_SRC_FILES}/resources/DatabaseSchema.sql)
 
 SET(R
-	${CATKIN_DEVEL_PREFIX}/resources/DatabaseSchema.sql
+	${CORELIBS_SRC_FILES}/resources/DatabaseSchema.sql
 )
 
 #replace semicolons by spaces
@@ -603,17 +601,32 @@ foreach(arg ${R})
 endforeach(arg ${R})
 
 SET(RESOURCES_HEADERS 
-	${CATKIN_DEVEL_PREFIX}/include/DatabaseSchema_sql.h 
+	${CMAKE_CURRENT_BINARY_DIR}/DatabaseSchema_sql.h 
 )
 
+IF(ANDROID)
 
-ADD_CUSTOM_COMMAND(
-	OUTPUT ${RESOURCES_HEADERS}
-	COMMAND ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/rtabmap_apl-res_tool -n rtabmap -p ${CATKIN_DEVEL_PREFIX}/include/ ${RESOURCES}
-	COMMENT "[Creating resources]"
-	DEPENDS ${R} res_tool
-)
+   IF(NOT RTABMAP_RES_TOOL)
+      find_host_program(RTABMAP_RES_TOOL rtabmap-res_tool PATHS ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+      IF(NOT RTABMAP_RES_TOOL)
+         MESSAGE( FATAL_ERROR "RTABMAP_RES_TOOL is not defined (it is the path to \"rtabmap-res_tool\" application created by a non-Android build)." )
+      ENDIF(NOT RTABMAP_RES_TOOL)
+   ENDIF(NOT RTABMAP_RES_TOOL)
 
+   ADD_CUSTOM_COMMAND(
+      OUTPUT ${RESOURCES_HEADERS}
+      COMMAND ${RTABMAP_RES_TOOL} -n rtabmap -p ${CMAKE_CURRENT_BINARY_DIR} ${RESOURCES}
+      COMMENT "[Creating resources]"
+      DEPENDS ${R}
+   )
+ELSE()
+   ADD_CUSTOM_COMMAND(
+      OUTPUT ${RESOURCES_HEADERS}
+      COMMAND ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/rtabmap-res_tool -n rtabmap -p ${CMAKE_CURRENT_BINARY_DIR} ${RESOURCES}
+      COMMENT "[Creating resources]"
+      DEPENDS ${R} res_tool
+   )
+ENDIF()
 
 ####################################
 # Generate resources files END
@@ -622,39 +635,28 @@ ADD_CUSTOM_COMMAND(
 add_definitions(${PCL_DEFINITIONS})
 
 
+# Make sure the compiler can find include files from our library.
+INCLUDE_DIRECTORIES(${INCLUDE_DIRS})
+
 # Add binary that is built from the source file "main.cpp".
 # The extension is automatically found.
-ADD_LIBRARY(rtabmap_apl_core SHARED ${SRC_FILES} ${RESOURCES_HEADERS})
-TARGET_LINK_LIBRARIES(rtabmap_apl_core rtabmap_apl_utilite ${LIBRARIES})
-TARGET_INCLUDE_DIRECTORIES(rtabmap_apl_core PUBLIC ${INCLUDE_DIRS})
+ADD_LIBRARY(rtabmap_core ${SRC_FILES} ${RESOURCES_HEADERS})
+TARGET_LINK_LIBRARIES(rtabmap_core rtabmap_utilite ${LIBRARIES})
 
 SET_TARGET_PROPERTIES(
-	rtabmap_apl_core
+     rtabmap_core
    PROPERTIES
      VERSION ${RTABMAP_VERSION}
      SOVERSION ${RTABMAP_MAJOR_VERSION}.${RTABMAP_MINOR_VERSION}
 )
 
-#[[
-INSTALL(TARGETS rtabmap_apl_core
-        RUNTIME DESTINATION "${CATKIN_PACKAGE_BIN_DESTINATION}" COMPONENT runtime
-        LIBRARY DESTINATION "${CATKIN_PACKAGE_LIB_DESTINATION}" COMPONENT devel
-        ARCHIVE DESTINATION "${CATKIN_PACKAGE_LIB_DESTINATION}" COMPONENT devel)
+INSTALL(TARGETS rtabmap_core
+        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT runtime
+        LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT devel
+        ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT devel)
 		
-install(DIRECTORY ${RTAB_CORELIBS_FILES}/include/ 
-		DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
+install(DIRECTORY ${CORELIBS_SRC_FILES}/../include/ 
+		DESTINATION "${INSTALL_INCLUDE_DIR}"
 		COMPONENT devel 
 		FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp" 
 		PATTERN ".svn" EXCLUDE)
-
-install(DIRECTORY ${CATKIN_DEVEL_PREFIX}/include/
-		DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
-		COMPONENT devel 
-		FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp" 
-		PATTERN ".svn" EXCLUDE)
-
-
-install(DIRECTORY ${CATKIN_DEVEL_PREFIX}/lib/
-        DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-        FILES_MATCHING PATTERN "libgrtabmap_apl_core*")
-]]

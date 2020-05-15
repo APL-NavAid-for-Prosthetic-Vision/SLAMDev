@@ -1,7 +1,25 @@
-cmake_minimum_required(VERSION 3.10.2)
-PROJECT(rtabmap_apl)
+# Top-Level CmakeLists.txt
+# For GNUInstallDirs
+cmake_minimum_required(VERSION 2.8.5)
+PROJECT( RTABMap )
+SET(PROJECT_PREFIX rtabmap)
 
-# version (e.g. for packaging)
+# Catkin doesn't support multiarch library path, 
+# fix to "lib" if not set by user.
+OPTION(MULTI_ARCH "Activate multi-arch lib directory (debian)" OFF)
+IF(NOT MULTI_ARCH AND NOT DEFINED CMAKE_INSTALL_LIBDIR)
+   set(CMAKE_INSTALL_LIBDIR "lib")
+ENDIF(NOT MULTI_ARCH AND NOT DEFINED CMAKE_INSTALL_LIBDIR)
+
+INCLUDE(GNUInstallDirs)
+
+####### local cmake modules #######
+SET(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/cmake_modules")
+SET(RTABMAP_SRC_PATH "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}")
+
+#######################
+# VERSION
+#######################
 SET(RTABMAP_MAJOR_VERSION 0)
 SET(RTABMAP_MINOR_VERSION 20)
 SET(RTABMAP_PATCH_VERSION 0)
@@ -14,14 +32,7 @@ SET(PROJECT_VERSION_MAJOR ${RTABMAP_MAJOR_VERSION})
 SET(PROJECT_VERSION_MINOR ${RTABMAP_MINOR_VERSION})
 SET(PROJECT_VERSION_PATCH ${RTABMAP_PATCH_VERSION})
 
-IF(POLICY CMP0043)
-    cmake_policy(SET CMP0043 OLD)
-ENDIF(POLICY CMP0043)
-
-LIST(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/CMakeModules)
-
-# Find catkin (the ROS build system)
-find_package(catkin REQUIRED COMPONENTS g2o ceres libpcl-all-dev octomap)
+SET(PROJECT_SOVERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}")
 
 ####### COMPILATION PARAMS #######
 # In case of Makefiles if the user does not setup CMAKE_BUILD_TYPE, assume it's Release:
@@ -31,12 +42,38 @@ IF(${CMAKE_GENERATOR} MATCHES ".*Makefiles")
     ENDIF("${CMAKE_BUILD_TYPE}" STREQUAL "")
 ENDIF(${CMAKE_GENERATOR} MATCHES ".*Makefiles")
 
+IF(NOT ANDROID)
+    SET(CMAKE_DEBUG_POSTFIX "d")
+    option(FLANN_KDTREE_MEM_OPT  "Disable multi-threaded FLANN kd-tree to minimize memory allocations"   OFF)
+ELSE()
+    option(FLANN_KDTREE_MEM_OPT  "Disable multi-threaded FLANN kd-tree to minimize memory allocations"   ON)
+ENDIF()
+
 IF(FLANN_KDTREE_MEM_OPT)
     ADD_DEFINITIONS("-DFLANN_KDTREE_MEM_OPT")
 ENDIF(FLANN_KDTREE_MEM_OPT)
 
-ADD_DEFINITIONS( "-Wall" )
-ADD_DEFINITIONS("-Wno-unknown-pragmas")
+IF(WIN32 AND NOT MINGW)
+    ADD_DEFINITIONS("-DNOMINMAX")
+    ADD_DEFINITIONS("-wd4100 -wd4127 -wd4150 -wd4191 -wd4242 -wd4244 -wd4251 -wd4305 -wd4365 -wd4512 -wd4514 -wd4548 -wd4571 -wd4619 -wd4625 -wd4626 -wd4628 -wd4668 -wd4710 -wd4711 -wd4738 -wd4820 -wd4946 -wd4986")
+ELSE ()
+    ADD_DEFINITIONS( "-Wall" )
+    ADD_DEFINITIONS("-Wno-unknown-pragmas")
+ENDIF()
+
+if(POLICY CMP0020)
+    cmake_policy(SET CMP0020 OLD)
+endif()
+if(POLICY CMP0043)
+    cmake_policy(SET CMP0043 OLD)
+endif()
+
+IF(MINGW)
+    # Hide the --enable-auto-import warning
+    SET(CMAKE_EXE_LINKER_FLAGS "-Wl,--enable-auto-import")
+    SET(CMAKE_MODULE_LINKER_FLAGS "-Wl,--enable-auto-import")
+    SET(CMAKE_SHARED_LINKER_FLAGS "-Wl,--enable-auto-import")
+ENDIF(MINGW)
 
 # GCC 4 required
 IF(UNIX OR MINGW)
@@ -56,86 +93,117 @@ IF(CMAKE_COMPILER_IS_GNUCXX)
   SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmessage-length=0")
 ENDIF(CMAKE_COMPILER_IS_GNUCXX)
 
+if(MSVC)
+  if(MSVC_VERSION GREATER 1500 AND ${CMAKE_VERSION} VERSION_GREATER "2.8.6")
+    include(ProcessorCount)
+    ProcessorCount(N)
+    if(NOT N EQUAL 0)
+      SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} /MP${N}")
+      SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP${N}")
+    endif()
+  endif()
+endif()
+
+# [Eclipse] Automatic Discovery of Include directories (Optional, but handy) 
+#SET(CMAKE_VERBOSE_MAKEFILE ON)
+
+#Other paths...
+IF(APPLE)
+   # For Mac ports
+   SET(CMAKE_INCLUDE_PATH "/opt/local/include;${CMAKE_INCLUDE_PATH}")
+   SET(CMAKE_LIBRARY_PATH "/opt/local/lib;${CMAKE_LIBRARY_PATH}")
+ENDIF()
+
 ####### Build libraries as shared or static #######
+OPTION( BUILD_SHARED_LIBS "Set to OFF to build static libraries" ON )
 
-SET(RTABMAP_SRC_PATH ${PROJECT_SOURCE_DIR}/rtabmap)
-MESSAGE(STATUS "RTABMAP_SRC_PATH= ${RTABMAP_SRC_PATH}")
 
-catkin_package(
-         CATKIN_DEPENDS g2o ceres libpcl-all-dev octomap
-         INCLUDE_DIRS ${RTABMAP_SRC_PATH}/utilite/include
-                      ${RTABMAP_SRC_PATH}/corelib/include
-                      ${CATKIN_DEVEL_PREFIX}/include
-         LIBRARIES rtabmap_apl_core rtabmap_apl_utilite
-)
+####### OUTPUT DIR #######
+SET(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/bin)
+SET(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/bin)
+SET(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/lib)
 
-file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/include)
-file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/bin)
+# Avoid Visual Studio bin/Release and bin/Debug sub directories
+SET( CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+SET( CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+SET( CMAKE_LIBRARY_OUTPUT_DIRECTORY_DEBUG "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}")
+SET( CMAKE_LIBRARY_OUTPUT_DIRECTORY_RELEASE "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}")
+SET( CMAKE_ARCHIVE_OUTPUT_DIRECTORY_DEBUG "${CMAKE_ARCHIVE_OUTPUT_DIRECTORY}")
+SET( CMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE "${CMAKE_ARCHIVE_OUTPUT_DIRECTORY}")
 
-# Set output directories for libraries and executables
-SET( BASE_DIR ${CATKIN_DEVEL_PREFIX} )
-SET( CMAKE_LIBRARY_OUTPUT_DIRECTORY ${BASE_DIR}/lib )
-SET( CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${BASE_DIR}/lib )
-SET( CMAKE_RUNTIME_OUTPUT_DIRECTORY ${BASE_DIR}/bin )
-# output dirs for multi-config builds (MSVC)
-foreach( OUTPUTCONFIG ${CMAKE_CONFIGURATION_TYPES} )
-  STRING( TOUPPER ${OUTPUTCONFIG} OUTPUTCONFIG )
-  SET( CMAKE_LIBRARY_OUTPUT_DIRECTORY_${OUTPUTCONFIG} ${BASE_DIR}/lib )
-  SET( CMAKE_ARCHIVE_OUTPUT_DIRECTORY_${OUTPUTCONFIG} ${BASE_DIR}/lib )
-  SET( CMAKE_RUNTIME_OUTPUT_DIRECTORY_${OUTPUTCONFIG} ${BASE_DIR}/bin )
-endforeach( OUTPUTCONFIG CMAKE_CONFIGURATION_TYPES )
-
-set(INCLUDE_DIRS "${CATKIN_DEVEL_PREFIX}/include")
-INCLUDE_DIRECTORIES(${INCLUDE_DIRS})
- 
+####### INSTALL DIR #######
+set(INSTALL_INCLUDE_DIR include/${PROJECT_PREFIX}-${RTABMAP_MAJOR_VERSION}.${RTABMAP_MINOR_VERSION})
+if(WIN32 AND NOT CYGWIN)
+  set(DEF_INSTALL_CMAKE_DIR CMake)
+else()
+  set(DEF_INSTALL_CMAKE_DIR ${CMAKE_INSTALL_LIBDIR}/${PROJECT_PREFIX}-${RTABMAP_MAJOR_VERSION}.${RTABMAP_MINOR_VERSION})
+endif()
+set(INSTALL_CMAKE_DIR ${DEF_INSTALL_CMAKE_DIR})
+  
 ####### BUILD OPTIONS #######
 
+# ANDROID_PREBUILD (early exit if true)
+OPTION( ANDROID_PREBUILD "Set to ON to build rtabmap resource build tool (required for android build)" OFF )
+IF(ANDROID_PREBUILD)
+   MESSAGE("Option ANDROID_PREBUILD is set, only rtabmap resource tool will be built. You can use android toolchain after that.")
+   ADD_SUBDIRECTORY( utilite )
+   return()
+ENDIF(ANDROID_PREBUILD)
+
+IF(APPLE OR WIN32)
+    OPTION(BUILD_AS_BUNDLE "Set to ON to build as bundle with all embedded dependencies (DragNDrop for Mac, installer for Windows)" OFF)
+ENDIF(APPLE OR WIN32)
 OPTION(BUILD_APP "Build main application" OFF)
 OPTION(BUILD_TOOLS "Build tools" OFF)
 OPTION(BUILD_EXAMPLES "Build examples" OFF)
 
-
 ####### DEPENDENCIES #######
-
+IF(ANDROID)
 option(WITH_QT            "Include Qt support"                   OFF)
+ELSE()
+option(WITH_QT            "Include Qt support"                   ON)
+ENDIF()
 option(WITH_ORB_OCTREE    "Include ORB Octree feature support"   ON)
-option(WITH_SUPERPOINT_TORCH  "Include SuperPoint Torch feature support"   OFF)
+option(WITH_SUPERPOINT_TORCH  "Include SuperPoint Torch feature support"   ON)
 option(WITH_SUPERGLUE_PYTORCH "Include SuperGlue PyTorch matching support"  OFF)
-option(WITH_FREENECT      "Include Freenect support"             OFF)
-option(WITH_FREENECT2     "Include Freenect2 support"            OFF)
-option(WITH_K4W2          "Include Kinect for Windows v2 support" OFF)
-option(WITH_K4A           "Include Kinect for Azure support"     OFF)
-option(WITH_OPENNI2       "Include OpenNI2 support"              OFF)
+option(WITH_FREENECT      "Include Freenect support"             ON)
+option(WITH_FREENECT2     "Include Freenect2 support"            ON)
+option(WITH_K4W2          "Include Kinect for Windows v2 support" ON)
+option(WITH_K4A           "Include Kinect for Azure support"     ON)
+option(WITH_OPENNI2       "Include OpenNI2 support"              ON)
 option(WITH_DC1394        "Include dc1394 support"               ON)
 option(WITH_G2O           "Include g2o support"                  ON)
-option(WITH_GTSAM         "Include GTSAM support"                OFF)
+option(WITH_GTSAM         "Include GTSAM support"                ON)
 option(WITH_TORO          "Include TORO support"                 ON)
 option(WITH_CERES         "Include Ceres support"                ON)
 option(WITH_VERTIGO       "Include Vertigo support"              ON)
-option(WITH_CVSBA         "Include cvsba support"                OFF)
-option(WITH_POINTMATCHER  "Include libpointmatcher support"      OFF)
-option(WITH_LOAM          "Include LOAM support"                 OFF)
-option(WITH_FLYCAPTURE2   "Include FlyCapture2/Triclops support" OFF)
-option(WITH_ZED           "Include ZED sdk support"              OFF)
-option(WITH_REALSENSE     "Include RealSense support"            OFF)
-option(WITH_REALSENSE_SLAM "Include RealSenseSlam support"       OFF)
-option(WITH_REALSENSE2    "Include RealSense support"            OFF)
-option(WITH_MYNTEYE       "Include mynteye-s support"            OFF)
+option(WITH_CVSBA         "Include cvsba support"                ON)
+option(WITH_POINTMATCHER  "Include libpointmatcher support"      ON)
+option(WITH_LOAM          "Include LOAM support"                 ON)
+option(WITH_FLYCAPTURE2   "Include FlyCapture2/Triclops support" ON)
+option(WITH_ZED           "Include ZED sdk support"              ON)
+option(WITH_REALSENSE     "Include RealSense support"            ON)
+option(WITH_REALSENSE_SLAM "Include RealSenseSlam support"       ON)
+option(WITH_REALSENSE2    "Include RealSense support"            ON)
+option(WITH_MYNTEYE       "Include mynteye-s support"            ON)
 option(WITH_OCTOMAP       "Include Octomap support"              ON)
-option(WITH_CPUTSDF       "Include CPUTSDF support"              OFF)
-option(WITH_OPENCHISEL    "Include open_chisel support"          OFF)
+option(WITH_CPUTSDF       "Include CPUTSDF support"              ON)
+option(WITH_OPENCHISEL    "Include open_chisel support"          ON)
 option(WITH_ALICE_VISION  "Include AliceVision support"          OFF)
-option(WITH_FOVIS         "Include FOVIS support"                OFF)
-option(WITH_VISO2         "Include VISO2 support"                OFF)
-option(WITH_DVO           "Include DVO support"                  OFF)
-option(WITH_ORB_SLAM2     "Include ORB_SLAM2 support"            OFF)
-option(WITH_OKVIS         "Include OKVIS support"                OFF)
-option(WITH_MSCKF_VIO     "Include MSCKF_VIO support"            OFF)
-option(WITH_VINS          "Include VINS-Fusion support"          OFF)
-option(WITH_MADGWICK      "Include Madgwick IMU filtering support" OFF)
-option(WITH_FASTCV        "Include FastCV support"               OFF)
+option(WITH_FOVIS         "Include FOVIS support"                ON)
+option(WITH_VISO2         "Include VISO2 support"                ON)
+option(WITH_DVO           "Include DVO support"                  ON)
+option(WITH_ORB_SLAM2     "Include ORB_SLAM2 support"            ON)
+option(WITH_OKVIS         "Include OKVIS support"                ON)
+option(WITH_MSCKF_VIO     "Include MSCKF_VIO support"           OFF)
+option(WITH_VINS          "Include VINS-Fusion support"          ON)
+option(WITH_MADGWICK      "Include Madgwick IMU filtering support" ON)
+option(WITH_FASTCV        "Include FastCV support"               ON)
+IF(ANDROID)
+option(PCL_OMP            "With PCL OMP implementations"         OFF)
+ELSE()
 option(PCL_OMP            "With PCL OMP implementations"         ON)
-
+ENDIF()
 
 set(RTABMAP_QT_VERSION AUTO CACHE STRING "Force a specific Qt version.")
 set_property(CACHE RTABMAP_QT_VERSION PROPERTY STRINGS AUTO 4 5)
@@ -533,7 +601,6 @@ IF(WITH_ORB_SLAM2 AND NOT G2O_FOUND)
     ENDIF(ORB_SLAM2_FOUND)
 ENDIF(WITH_ORB_SLAM2 AND NOT G2O_FOUND)
 
-
 IF(loam_velodyne_FOUND OR PCL_VERSION VERSION_GREATER "1.9.1" OR TORCH_FOUND)
    #LOAM and PCL>=1.10 require c++14
    IF(NOT MSVC)
@@ -572,6 +639,34 @@ ELSEIF(G2O_FOUND OR
    ENDIF()
 ENDIF()
 
+####### OSX BUNDLE CMAKE_INSTALL_PREFIX #######
+IF(APPLE AND BUILD_AS_BUNDLE)
+  IF(Qt5_FOUND OR (QT4_FOUND AND QT_QTCORE_FOUND AND QT_QTGUI_FOUND))
+       
+    # Required when packaging, and set CMAKE_INSTALL_PREFIX to "/".
+    SET(CMAKE_INSTALL_PREFIX "/")
+    SET(CPACK_SET_DESTDIR TRUE) 
+    
+    SET(CMAKE_BUNDLE_NAME "${PROJECT_NAME}")
+    SET(CMAKE_BUNDLE_LOCATION "${CMAKE_INSTALL_PREFIX}")
+    
+    # make sure CMAKE_INSTALL_PREFIX ends in /
+    STRING(LENGTH "${CMAKE_INSTALL_PREFIX}" LEN)
+    MATH(EXPR LEN "${LEN} -1" )
+    STRING(SUBSTRING "${CMAKE_INSTALL_PREFIX}" ${LEN} 1 ENDCH)
+    IF(NOT "${ENDCH}" STREQUAL "/")
+      SET(CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}/")
+    ENDIF(NOT "${ENDCH}" STREQUAL "/")
+    SET(CMAKE_INSTALL_PREFIX 
+      "${CMAKE_INSTALL_PREFIX}${CMAKE_BUNDLE_NAME}.app/Contents")
+  ELSE()
+    
+    #If Qt is not here, no need to build a bundle
+    SET(BUILD_AS_BUNDLE OFF)
+  ENDIF()
+ENDIF(APPLE AND BUILD_AS_BUNDLE)
+
+
 ####### SOURCES (Projects) #######
 
 # CONF_DEPENDENCIES contains only dependencies not required by the headers
@@ -590,7 +685,6 @@ ELSEIF(OpenCV_VERSION VERSION_GREATER "3.4.2")
     SET(NONFREE "//")
   ENDIF(${matchres} EQUAL -1)
 ENDIF()
-
 
 IF(NOT G2O_FOUND)
    SET(G2O "//")
@@ -762,17 +856,19 @@ ENDIF()
 IF(NOT (OpenCV_FOUND AND NOT (OpenCV_VERSION_MAJOR LESS 3)))
    SET(OPENCV3 "//")
 ENDIF(NOT (OpenCV_FOUND AND NOT (OpenCV_VERSION_MAJOR LESS 3)))
-CONFIGURE_FILE(rtabmap/Version.h.in ${CATKIN_DEVEL_PREFIX}/include/rtabmap_apl/rtabmap/core/Version.h)
+CONFIGURE_FILE(${PROJECT_PREFIX}/Version.h.in ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/corelib/include/${PROJECT_PREFIX}/core/Version.h)
 
 ADD_SUBDIRECTORY( utilite )
 ADD_SUBDIRECTORY( corelib )
 
-#no supported for rtabmap_apl
-#[[
-IF(Qt5_FOUND OR (QT4_FOUND AND QT_QTCORE_FOUND AND QT_QTGUI_FOUND))
-   ADD_SUBDIRECTORY( guilib )
+IF(ANDROID)
    IF(BUILD_APP)
-      ADD_SUBDIRECTORY( app )
+      #ADD_SUBDIRECTORY( app )
+   ENDIF(BUILD_APP)
+ELSEIF(Qt5_FOUND OR (QT4_FOUND AND QT_QTCORE_FOUND AND QT_QTGUI_FOUND))
+   #ADD_SUBDIRECTORY( guilib )
+   IF(BUILD_APP)
+      #ADD_SUBDIRECTORY( app )
    ENDIF(BUILD_APP)
 ELSEIF(WITH_QT)
    MESSAGE(WARNING "Qt not found, the GUI lib and the stand-alone application will not be compiled...")
@@ -781,13 +877,21 @@ ENDIF()
 IF(BUILD_TOOLS)
    ADD_SUBDIRECTORY( tools )
 ENDIF(BUILD_TOOLS)
-]]
+IF(BUILD_EXAMPLES)
+   ADD_SUBDIRECTORY( examples )
+ENDIF(BUILD_EXAMPLES)
 
-# Export the package for use from the build-tree
-# (this registers the build-tree with a global CMake-registry)
-#export(PACKAGE rtabmap_apl)
+#######################
+# Uninstall target, for "make uninstall"
+#######################
+CONFIGURE_FILE(
+  "${CMAKE_CURRENT_SOURCE_DIR}/${PROJECT_PREFIX}/cmake_uninstall.cmake.in"
+  "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_PREFIX}/cmake_uninstall.cmake"
+  IMMEDIATE @ONLY)
 
-#[[
+ADD_CUSTOM_TARGET(uninstall
+  "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_PREFIX}/cmake_uninstall.cmake")
+
 ####
 # Setup RTABMapConfig.cmake
 ####
@@ -796,9 +900,9 @@ file(RELATIVE_PATH REL_INCLUDE_DIR "${CMAKE_INSTALL_PREFIX}/${INSTALL_CMAKE_DIR}
 file(RELATIVE_PATH REL_LIB_DIR "${CMAKE_INSTALL_PREFIX}/${INSTALL_CMAKE_DIR}" "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}")
    
 # ... for the build tree
-set(CONF_INCLUDE_DIRS "${RTABMAP_SRC_PATH}/corelib/include" 
-                      "${RTABMAP_SRC_PATH}/guilib/include" 
-                      "${RTABMAP_SRC_PATH}/utilite/include")
+set(CONF_INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/corelib/include" 
+                      "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/guilib/include" 
+                      "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/utilite/include")
 set(CONF_LIB_DIR "${CMAKE_ARCHIVE_OUTPUT_DIRECTORY} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
 IF(QT4_FOUND OR Qt5_FOUND)
    set(CONF_WITH_GUI ON)
@@ -810,30 +914,487 @@ IF(QT4_FOUND OR Qt5_FOUND)
 ELSE()
    set(CONF_WITH_GUI OFF)
 ENDIF()
-configure_file(RTABMap_APLConfig.cmake.in
-  "${PROJECT_BINARY_DIR}/RTABMap_APLConfig.cmake" @ONLY)
+configure_file(RTABMapConfig.cmake.in
+  "${PROJECT_BINARY_DIR}/RTABMapConfig.cmake" @ONLY)
   
 # ... for the install tree
-set(CONF_INCLUDE_DIRS "\${RTABMap_APL_CMAKE_DIR}/${REL_INCLUDE_DIR}")
-set(CONF_LIB_DIR "\${RTABMap_APL_CMAKE_DIR}/${REL_LIB_DIR}")
-configure_file(RTABMap_APLConfig.cmake.in
-  "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/RTABMap_APLConfig.cmake" @ONLY)
+set(CONF_INCLUDE_DIRS "\${RTABMap_CMAKE_DIR}/${REL_INCLUDE_DIR}")
+set(CONF_LIB_DIR "\${RTABMap_CMAKE_DIR}/${REL_LIB_DIR}")
+configure_file(RTABMapConfig.cmake.in
+  "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/RTABMapConfig.cmake" @ONLY)
   
 # ... for both
-configure_file(RTABMap_APLConfigVersion.cmake.in
-  "${PROJECT_BINARY_DIR}/RTABMap_APLConfigVersion.cmake" @ONLY)
+configure_file(RTABMapConfigVersion.cmake.in
+  "${PROJECT_BINARY_DIR}/RTABMapConfigVersion.cmake" @ONLY)
 
 # Install the RTABMapConfig.cmake and RTABMapConfigVersion.cmake
 install(FILES
-  "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/RTABMap_APLConfig.cmake"
-  "${PROJECT_BINARY_DIR}/RTABMap_APLConfigVersion.cmake"
+  "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/RTABMapConfig.cmake"
+  "${PROJECT_BINARY_DIR}/RTABMapConfigVersion.cmake"
   DESTINATION "${INSTALL_CMAKE_DIR}" COMPONENT devel)
 ####
 
 ### Install package.xml for catkin
 install(FILES package.xml DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/${PROJECT_PREFIX}")
+#[[
+#######################
+# CPACK (Packaging)
+#######################
+IF(BUILD_AS_BUNDLE)
+  INCLUDE(InstallRequiredSystemLibraries)
+ENDIF(BUILD_AS_BUNDLE)
 
+SET(CPACK_PACKAGE_NAME "${PROJECT_NAME}")
+SET(CPACK_PACKAGE_VENDOR "${PROJECT_NAME} project")
+SET(CPACK_PACKAGE_DESCRIPTION_SUMMARY "RTAB-MAP is a Real-Time Appearance-Based Mapping approach.")
+#SET(CPACK_PACKAGE_DESCRIPTION_FILE "${CMAKE_SOURCE_DIR}/Description.txt")
+#SET(CPACK_RESOURCE_FILE_README "${CMAKE_SOURCE_DIR}/README.txt")
+SET(CPACK_PACKAGE_VERSION_MAJOR "${PROJECT_VERSION_MAJOR}")
+SET(CPACK_PACKAGE_VERSION_MINOR "${PROJECT_VERSION_MINOR}")
+SET(CPACK_PACKAGE_VERSION_PATCH "${PROJECT_VERSION_PATCH}")
+#SET(CPACK_PACKAGE_INSTALL_DIRECTORY "${PROJECT_NAME}${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}")
+#SET(CPACK_PACKAGE_EXECUTABLES "")
+#SET(CPACK_SOURCE_PACKAGE_FILE_NAME "${PROJECT_NAME}-${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}")
+SET(CPACK_PACKAGE_CONTACT "matlabbe@gmail.com")
 
-cs_export(INCLUDE_DIRS ${CATKIN_DEVEL_PREFIX}/include
-          LIBRARIES rtabmap_apl_core rtabmap_apl_utilite)
+set(CPACK_SOURCE_IGNORE_FILES 
+  "\\\\.svn/" 
+  "\\\\.settings/" 
+  "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/build/[a-zA-Z0-9_]+" 
+  "~$" 
+  "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/bin/.*${PROJECT_PREFIX}"
+  "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/bin/.*${PROJECT_NAME}"
+  "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/bin/.*[tT]est"
+  "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/bin/.*[eE]xample"
+  "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/bin/.*uresourcegenerator"
+  "\\\\.DS_Store"
+)
+
+IF(WIN32)
+  SET(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE")
+  IF(CMAKE_CL_64) 
+    SET(CPACK_NSIS_INSTALL_ROOT "$PROGRAMFILES64") 
+  ELSE() 
+    SET(CPACK_NSIS_INSTALL_ROOT "$PROGRAMFILES") 
+  ENDIF()
+  IF(BUILD_AS_BUNDLE)
+    SET(CPACK_GENERATOR "ZIP;NSIS")
+  ELSE()
+    SET(CPACK_GENERATOR "ZIP")
+  ENDIF()
+  SET(CPACK_SOURCE_GENERATOR "ZIP")
+  SET(CPACK_NSIS_PACKAGE_NAME "${PROJECT_NAME}")
+  SET(ICON_PATH "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/app/src/${PROJECT_NAME}.ico")
+  SET(CPACK_NSIS_MUI_ICON ${ICON_PATH})
+  SET(CPACK_NSIS_MUI_UNIICON ${ICON_PATH})
+  SET(CPACK_PACKAGE_INSTALL_DIRECTORY "${PROJECT_NAME}")
+  #SET(CPACK_PACKAGE_ICON ${ICON_PATH})
+  #SET(CPACK_NSIS_INSTALLED_ICON_NAME ${ICON_PATH})
+  #SET(CPACK_NSIS_HELP_LINK "http:\\\\\\\\www.${PROJECT_PREFIX}.googlecode.com")
+  #SET(CPACK_NSIS_URL_INFO_ABOUT "http:\\\\\\\\www.${PROJECT_PREFIX}.googlecode.com")
+  SET(CPACK_NSIS_DISPLAY_NAME "${PROJECT_NAME}")
+  SET(CPACK_NSIS_CONTACT ${CPACK_PACKAGE_CONTACT})
+  # Set the icon used for the Windows "Add or Remove Programs" tool.
+  SET(CPACK_NSIS_INSTALLED_ICON_NAME bin\\\\${PROJECT_NAME}.exe)
+  # Desktop link ("executableName" "linkName")
+  SET(CPACK_PACKAGE_EXECUTABLES "${PROJECT_NAME}" "${PROJECT_NAME}" ${CPACK_PACKAGE_EXECUTABLES}) 
+  SET(CPACK_CREATE_DESKTOP_LINKS "${PROJECT_NAME}" ${CPACK_CREATE_DESKTOP_LINKS}) 
+  SET(CPACK_NSIS_MODIFY_PATH ON)
+  
+ELSEIF(APPLE)
+  # The project is created as a bundle over the main app (see ./app/src).
+  # Here we package only this bundle. Note that we set 
+  # CMAKE_INSTALL_PREFIX to "/" when packaging...
+  IF(BUILD_AS_BUNDLE)
+    SET(CPACK_GENERATOR "DragNDrop")
+  ELSE()
+    SET(CPACK_GENERATOR "PackageMaker;TBZ2")
+  ENDIF()
+  
+  SET(CPACK_SOURCE_GENERATOR "ZIP")
+
+  SET(CPACK_PACKAGE_ICON "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/app/src/${PROJECT_NAME}.icns")
+
+ELSE()
+  SET(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE")
+  SET(CPACK_GENERATOR "TBZ2")
+  SET(CPACK_SOURCE_GENERATOR "ZIP")
+ENDIF()
+
+INCLUDE(CPack)
+
+MESSAGE(STATUS "--------------------------------------------")
+MESSAGE(STATUS "Info :")
+MESSAGE(STATUS "  Version : ${RTABMAP_VERSION}")
+MESSAGE(STATUS "  CMAKE_INSTALL_PREFIX = ${CMAKE_INSTALL_PREFIX}")
+MESSAGE(STATUS "  CMAKE_BUILD_TYPE =     ${CMAKE_BUILD_TYPE}")
+MESSAGE(STATUS "  CMAKE_INSTALL_LIBDIR = ${CMAKE_INSTALL_LIBDIR}")
+MESSAGE(STATUS "  BUILD_APP =            ${BUILD_APP}")
+MESSAGE(STATUS "  BUILD_TOOLS =          ${BUILD_TOOLS}")
+MESSAGE(STATUS "  BUILD_EXAMPLES =       ${BUILD_EXAMPLES}")
+IF(NOT WIN32)
+    # see comment above for the BUILD_SHARED_LIBS option on Windows
+    MESSAGE(STATUS "  BUILD_SHARED_LIBS =    ${BUILD_SHARED_LIBS}")
+ENDIF(NOT WIN32)
+IF(APPLE OR WIN32)
+MESSAGE(STATUS "  BUILD_AS_BUNDLE =      ${BUILD_AS_BUNDLE}")
+ENDIF(APPLE OR WIN32)
+MESSAGE(STATUS "  CMAKE_CXX_FLAGS = ${CMAKE_CXX_FLAGS}")
+MESSAGE(STATUS "  FLANN_KDTREE_MEM_OPT = ${FLANN_KDTREE_MEM_OPT}")
+MESSAGE(STATUS "  PCL_DEFINITIONS = ${PCL_DEFINITIONS}")
+MESSAGE(STATUS "  PCL_VERSION = ${PCL_VERSION}")
+IF(PCL_COMPILE_OPTIONS)
+MESSAGE(STATUS "  PCL_COMPILE_OPTIONS = ${PCL_COMPILE_OPTIONS}")
+ENDIF(PCL_COMPILE_OPTIONS)
+
+MESSAGE(STATUS "")
+MESSAGE(STATUS "Optional dependencies ('*' affects some default parameters) :")
+IF(OpenCV_FOUND)
+  IF(OpenCV_VERSION_MAJOR EQUAL 2)
+    IF(OPENCV_NONFREE_FOUND)
+      MESSAGE(STATUS " *With OpenCV 2 nonfree module (SIFT/SURF) = YES (License: Non commercial)")
+    ELSE()
+      MESSAGE(STATUS " *With OpenCV 2 nonfree module (SIFT/SURF) = NO (not found, License: BSD)")
+    ENDIF()
+  ELSE()
+    IF(OpenCV_VERSION VERSION_GREATER "4.2.0")
+      IF(OPENCV_XFEATURES2D_FOUND)
+        MESSAGE(STATUS " *With OpenCV ${OpenCV_VERSION} xfeatures2d module (SURF/BRIEF/FREAK) = YES (License: Non commercial)")
+      ELSE()
+        MESSAGE(STATUS " *With OpenCV ${OpenCV_VERSION} xfeatures2d module (SURF/BRIEF/FREAK) = NO (not found, License: BSD)")
+      ENDIF()
+    ELSE()
+      IF(OPENCV_XFEATURES2D_FOUND)
+        MESSAGE(STATUS " *With OpenCV ${OpenCV_VERSION} xfeatures2d module (SIFT/SURF/BRIEF/FREAK) = YES (License: Non commercial)")
+      ELSE()
+        MESSAGE(STATUS " *With OpenCV ${OpenCV_VERSION} xfeatures2d module (SIFT/SURF/BRIEF/FREAK) = NO (not found, License: BSD)")
+      ENDIF()
+    ENDIF()
+  ENDIF()
+ENDIF(OpenCV_FOUND)
+
+IF(QT4_FOUND)
+MESSAGE(STATUS "  With Qt4                  = YES (License: Open Source or Commercial)")
+MESSAGE(STATUS "  With VTK ${VTK_MAJOR_VERSION}.${VTK_MINOR_VERSION}              = YES (License: BSD)")
+ELSEIF(Qt5_FOUND)
+MESSAGE(STATUS "  With Qt5                  = YES (License: Open Source or Commercial)")
+MESSAGE(STATUS "  With VTK ${VTK_MAJOR_VERSION}.${VTK_MINOR_VERSION}              = YES (License: BSD)")
+
+ELSEIF(NOT WITH_QT)
+MESSAGE(STATUS "  With Qt                   = NO (WITH_QT=OFF)")
+ELSE()
+MESSAGE(STATUS "  With Qt                   = NO (Qt not found)")
+ENDIF()
+
+IF(Sqlite3_FOUND)
+MESSAGE(STATUS "  With external SQLite3     = YES (License: Public Domain)")
+ELSE()
+MESSAGE(STATUS "  With external SQLite3     = NO (sqlite3 not found, internal version is used for convenience)")
+ENDIF()
+
+IF(WITH_ORB_OCTREE)
+MESSAGE(STATUS "  With ORB OcTree           = YES (License: GPLv3)")
+ELSE()
+MESSAGE(STATUS "  With ORB OcTree           = NO (WITH_ORB_OCTREE=OFF)")
+ENDIF()
+
+IF(TORCH_FOUND)
+MESSAGE(STATUS "  With SupertPoint          = YES (License: GPLv3) libtorch=${Torch_VERSION}")
+ELSEIF(NOT WITH_SUPERPOINT_TORCH)
+MESSAGE(STATUS "  With SupertPoint          = NO (WITH_SUPERPOINT_TORCH=OFF)")
+ELSE()
+MESSAGE(STATUS "  With SupertPoint          = NO (libtorch not found)")
+ENDIF()
+
+IF(Python3_FOUND)
+MESSAGE(STATUS "  With SupertGlue           = YES (License: GPLv3)")
+ELSEIF(NOT WITH_SUPERPOINT_TORCH)
+MESSAGE(STATUS "  With SupertGlue           = NO (WITH_SUPERGLUE_PYTORCH=OFF)")
+ELSE()
+MESSAGE(STATUS "  With SupertGlue           = NO (python3 not found)")
+ENDIF()
+
+IF(WITH_MADGWICK)
+MESSAGE(STATUS "  With Madgwick             = YES (License: GPL)")
+ELSE()
+MESSAGE(STATUS "  With Madgwick             = NO (WITH_MADGWICK=OFF)")
+ENDIF()
+
+IF(FastCV_FOUND)
+MESSAGE(STATUS "  With FastCV               = YES (License: Apache v2)")
+ELSEIF(NOT WITH_FASTCV)
+MESSAGE(STATUS "  With FastCV               = NO (WITH_FASTCV=OFF)")
+ELSE()
+MESSAGE(STATUS "  With FastCV               = NO (FastCV not found)")
+ENDIF()
+
+MESSAGE(STATUS "")
+MESSAGE(STATUS " Solvers:")
+IF(WITH_TORO)
+MESSAGE(STATUS "  With TORO                 = YES (License: Creative Commons [Attribution-NonCommercial-ShareAlike])")
+ELSE()
+MESSAGE(STATUS "  With TORO                 = NO (WITH_TORO=OFF)")
+ENDIF()
+
+IF(G2O_FOUND)
+MESSAGE(STATUS " *With g2o                  = YES (License: BSD)")
+ELSEIF(NOT WITH_G2O)
+MESSAGE(STATUS " *With g2o                  = NO (WITH_G2O=OFF)")
+ELSE()
+MESSAGE(STATUS " *With g2o                  = NO (g2o not found)")
+ENDIF()
+
+IF(GTSAM_FOUND)
+MESSAGE(STATUS " *With GTSAM                = YES (License: BSD)")
+ELSEIF(NOT WITH_GTSAM)
+MESSAGE(STATUS " *With GTSAM                = NO (WITH_GTSAM=OFF)")
+ELSE()
+MESSAGE(STATUS " *With GTSAM                = NO (GTSAM not found)")
+ENDIF()
+
+IF(CERES_FOUND)
+MESSAGE(STATUS " *With Ceres                = YES (License: BSD)")
+ELSEIF(NOT WITH_CERES)
+MESSAGE(STATUS " *With Ceres                = NO (WITH_CERES=OFF)")
+ELSE()
+MESSAGE(STATUS " *With Ceres                = NO (Ceres not found)")
+ENDIF()
+
+IF(G2O_FOUND OR GTSAM_FOUND)
+IF(WITH_VERTIGO)
+MESSAGE(STATUS "  With VERTIGO              = YES (License: GPLv3)")
+ELSE()
+MESSAGE(STATUS "  With VERTIGO              = NO (WITH_VERTIGO=OFF)")
+ENDIF()
+ELSE()
+MESSAGE(STATUS "  With VERTIGO              = NO (GTSAM or g2o required)")
+ENDIF()
+
+IF(cvsba_FOUND)
+MESSAGE(STATUS "  With cvsba                = YES (License: GPLv2)")
+ELSEIF(NOT WITH_CVSBA)
+MESSAGE(STATUS "  With cvsba                = NO (WITH_CVSBA=OFF)")
+ELSE()
+MESSAGE(STATUS "  With cvsba                = NO (cvsba not found)")
+ENDIF()
+
+IF(libpointmatcher_FOUND)
+MESSAGE(STATUS " *With libpointmatcher      = YES (License: BSD)")
+ELSEIF(NOT WITH_POINTMATCHER)
+MESSAGE(STATUS " *With libpointmatcher      = NO (WITH_POINTMATCHER=OFF)")
+ELSE()
+MESSAGE(STATUS " *With libpointmatcher      = NO (libpointmatcher not found)")
+ENDIF()
+
+MESSAGE(STATUS "")
+MESSAGE(STATUS " Reconstruction Approaches:")
+IF(octomap_FOUND)
+MESSAGE(STATUS "  With OCTOMAP              = YES (License: BSD)")
+ELSEIF(NOT WITH_OCTOMAP)
+MESSAGE(STATUS "  With OCTOMAP              = NO (WITH_OCTOMAP=OFF)")
+ELSE()
+MESSAGE(STATUS "  With OCTOMAP              = NO (octomap not found)")
+ENDIF()
+
+IF(CPUTSDF_FOUND)
+MESSAGE(STATUS "  With CPUTSDF              = YES (License: BSD)")
+ELSEIF(NOT WITH_CPUTSDF)
+MESSAGE(STATUS "  With CPUTSDF              = NO (WITH_CPUTSDF=OFF)")
+ELSE()
+MESSAGE(STATUS "  With CPUTSDF              = NO (CPUTSDF not found)")
+ENDIF()
+
+IF(open_chisel_FOUND)
+MESSAGE(STATUS "  With OpenChisel           = YES (License: ???)")
+ELSEIF(NOT WITH_OPENCHISEL)
+MESSAGE(STATUS "  With OpenChisel           = NO (WITH_OPENCHISEL=OFF)")
+ELSE()
+MESSAGE(STATUS "  With OpenChisel           = NO (open_chisel not found)")
+ENDIF()
+
+IF(AliceVision_FOUND)
+MESSAGE(STATUS "  With AliceVision          = YES (License: MPLv2)")
+ELSEIF(NOT WITH_ALICE_VISION)
+MESSAGE(STATUS "  With AliceVision          = NO (WITH_ALICE_VISION=OFF)")
+ELSE()
+MESSAGE(STATUS "  With AliceVision          = NO (AliceVision not found)")
+ENDIF()
+
+MESSAGE(STATUS "")
+MESSAGE(STATUS " Camera Drivers:")
+IF(Freenect_FOUND)
+MESSAGE(STATUS "  With Freenect             = YES (License: Apache v2 and/or GPLv2)")
+ELSEIF(NOT WITH_FREENECT)
+MESSAGE(STATUS "  With Freenect             = NO (WITH_FREENECT=OFF)")
+ELSE()
+MESSAGE(STATUS "  With Freenect             = NO (libfreenect not found)")
+ENDIF()
+
+IF(OpenNI2_FOUND)
+MESSAGE(STATUS "  With OpenNI2              = YES (License: Apache v2)")
+ELSEIF(NOT WITH_OPENNI2)
+MESSAGE(STATUS "  With OpenNI2              = NO (WITH_OPENNI2=OFF)")
+ELSE()
+MESSAGE(STATUS "  With OpenNI2              = NO (OpenNI2 not found)")
+ENDIF()
+
+IF(freenect2_FOUND)
+MESSAGE(STATUS "  With Freenect2            = YES (License: Apache v2 and/or GPLv2)")
+ELSEIF(NOT WITH_FREENECT2)
+MESSAGE(STATUS "  With Freenect2            = NO (WITH_FREENECT2=OFF)")
+ELSE()
+MESSAGE(STATUS "  With Freenect2            = NO (libfreenect2 not found)")
+ENDIF()
+
+IF(KinectSDK2_FOUND)
+MESSAGE(STATUS "  With Kinect for Windows 2 = YES (License: Apache v2 and/or GPLv2)")
+ELSEIF(NOT WITH_K4W2)
+MESSAGE(STATUS "  With Kinect for Windows 2 = NO (WITH_K4W2=OFF)")
+ELSE()
+MESSAGE(STATUS "  With Kinect for Windows 2 = NO (Kinect for Windows 2 SDK not found)")
+ENDIF()
+
+IF(k4a_FOUND)
+MESSAGE(STATUS "  With Kinect for Azure     = YES (License: MIT)")
+ELSEIF(NOT WITH_K4A)
+MESSAGE(STATUS "  With Kinect for Azure     = NO (WITH_K4A=OFF)")
+ELSE()
+MESSAGE(STATUS "  With Kinect for Azure     = NO (Kinect for Azure SDK not found)")
+ENDIF()
+
+IF(DC1394_FOUND)
+MESSAGE(STATUS "  With dc1394               = YES (License: LGPL)")
+ELSEIF(NOT WITH_DC1394)
+MESSAGE(STATUS "  With dc1394               = NO (WITH_DC1394=OFF)")
+ELSE()
+MESSAGE(STATUS "  With dc1394               = NO (dc1394 not found)")
+ENDIF()
+
+IF(FlyCapture2_FOUND)
+MESSAGE(STATUS "  With FlyCapture2/Triclops = YES")
+ELSEIF(NOT WITH_FLYCAPTURE2)
+MESSAGE(STATUS "  With FlyCapture2/Triclops = NO (WITH_FLYCAPTURE2=OFF)")
+ELSE()
+MESSAGE(STATUS "  With FlyCapture2/Triclops = NO (Point Grey SDK not found)")
+ENDIF()
+
+IF(ZED_FOUND AND CUDA_FOUND)
+MESSAGE(STATUS "  With ZED                  = YES")
+ELSEIF(NOT WITH_ZED)
+MESSAGE(STATUS "  With ZED                  = NO (WITH_ZED=OFF)")
+ELSE()
+MESSAGE(STATUS "  With ZED                  = NO (ZED sdk and/or cuda not found)")
+ENDIF()
+
+IF(RealSense_FOUND)
+MESSAGE(STATUS "  With RealSense            = YES (License: Apache-2)")
+IF(RealSenseSlam_FOUND)
+MESSAGE(STATUS "  With RealSenseSlam        = YES")
+ELSEIF(NOT WITH_REALSENSE)
+MESSAGE(STATUS "  With RealSenseSlam        = NO (librealsense_slam not found)")
+ELSE()
+MESSAGE(STATUS "  With RealSenseSlam        = NO (WITH_REALSENSE_SLAM=OFF)")
+ENDIF()
+ELSEIF(NOT WITH_REALSENSE)
+MESSAGE(STATUS "  With RealSense            = NO (WITH_REALSENSE=OFF)")
+ELSE()
+MESSAGE(STATUS "  With RealSense            = NO (librealsense not found)")
+ENDIF()
+
+IF(realsense2_FOUND)
+MESSAGE(STATUS "  With RealSense2           = YES (License: Apache-2)")
+ELSEIF(NOT WITH_REALSENSE2)
+MESSAGE(STATUS "  With RealSense2           = NO (WITH_REALSENSE2=OFF)")
+ELSE()
+MESSAGE(STATUS "  With RealSense2           = NO (librealsense2 not found)")
+ENDIF()
+
+IF(mynteye_FOUND)
+MESSAGE(STATUS "  With MyntEyeS             = YES (License: Apache-2)")
+ELSEIF(NOT WITH_MYNTEYE)
+MESSAGE(STATUS "  With MyntEyeS             = NO (WITH_MYNTEYE=OFF)")
+ELSE()
+MESSAGE(STATUS "  With MyntEyeS             = NO (mynteye s sdk not found)")
+ENDIF()
+
+MESSAGE(STATUS "")
+MESSAGE(STATUS " Odometry Approaches:")
+IF(loam_velodyne_FOUND)
+MESSAGE(STATUS "  With loam_velodyne        = YES (License: BSD)")
+ELSEIF(NOT WITH_LOAM)
+MESSAGE(STATUS "  With loam_velodyne        = NO (WITH_LOAM=OFF)")
+ELSE()
+MESSAGE(STATUS "  With loam_velodyne        = NO (loam_velodyne not found)")
+ENDIF()
+
+IF(libfovis_FOUND)
+MESSAGE(STATUS "  With libfovis             = YES (License: GPLv2)")
+ELSEIF(NOT WITH_FOVIS)
+MESSAGE(STATUS "  With libfovis             = NO (WITH_FOVIS=OFF)")
+ELSE()
+MESSAGE(STATUS "  With libfovis             = NO (libfovis not found)")
+ENDIF()
+
+IF(libviso2_FOUND)
+MESSAGE(STATUS "  With libviso2             = YES (License: GPLv3)")
+ELSEIF(NOT WITH_VISO2)
+MESSAGE(STATUS "  With libviso2             = NO (WITH_VISO2=OFF)")
+ELSE()
+MESSAGE(STATUS "  With libviso2             = NO (libviso2 not found)")
+ENDIF()
+
+IF(dvo_core_FOUND)
+MESSAGE(STATUS "  With dvo_core             = YES (License: GPLv3)")
+ELSEIF(NOT WITH_DVO)
+MESSAGE(STATUS "  With dvo_core             = NO (WITH_DVO=OFF)")
+ELSE()
+MESSAGE(STATUS "  With dvo_core             = NO (dvo_core not found)")
+ENDIF()
+
+IF(okvis_FOUND)
+MESSAGE(STATUS "  With okvis                = YES (License: BSD)")
+ELSEIF(NOT WITH_OKVIS)
+MESSAGE(STATUS "  With okvis                = NO (WITH_OKVIS=OFF)")
+ELSE()
+MESSAGE(STATUS "  With okvis                = NO (okvis not found)")
+ENDIF()
+
+IF(msckf_vio_FOUND)
+MESSAGE(STATUS "  With msckf_vio            = YES (License: Penn Software License)")
+ELSEIF(NOT WITH_MSCKF_VIO)
+MESSAGE(STATUS "  With msckf_vio            = NO (WITH_MSCKF_VIO=OFF)")
+ELSE()
+MESSAGE(STATUS "  With msckf_vio            = NO (msckf_vio not found)")
+ENDIF()
+
+IF(vins_FOUND)
+MESSAGE(STATUS "  With VINS-Fusion          = YES (License: GPLv3)")
+ELSEIF(NOT WITH_VINS)
+MESSAGE(STATUS "  With VINS-Fusion          = NO (WITH_VINS=OFF)")
+ELSE()
+MESSAGE(STATUS "  With VINS-Fusion          = NO (VINS-Fusion not found)")
+ENDIF()
+
+IF(ORB_SLAM2_FOUND)
+MESSAGE(STATUS "  With ORB_SLAM2            = YES (License: GPLv3)")
+ELSEIF(NOT WITH_ORB_SLAM2)
+MESSAGE(STATUS "  With ORB_SLAM2            = NO (WITH_ORB_SLAM2=OFF)")
+ELSEIF(G2O_FOUND)
+MESSAGE(STATUS "  With ORB_SLAM2            = NO (WITH_G2O should be OFF as ORB_SLAM2 uses its own g2o version)")
+ELSE()
+MESSAGE(STATUS "  With ORB_SLAM2            = NO (ORB_SLAM2 not found, make sure environment variable ORB_SLAM2_ROOT_DIR is set)")
+ENDIF()
+
+MESSAGE(STATUS "Show all options with: cmake -LA | grep WITH_")
+MESSAGE(STATUS "--------------------------------------------")
+
+IF(NOT GTSAM_FOUND AND NOT G2O_FOUND AND NOT WITH_TORO AND NOT CERES_FOUND)
+MESSAGE(SEND_ERROR "No graph optimizer found! You should have at least one of these options:
+       g2o (https://github.com/RainerKuemmerle/g2o)
+       GTSAM (https://collab.cc.gatech.edu/borg/gtsam)
+       Ceres (http://ceres-solver.org)
+       set -DWITH_TORO=ON")
+ENDIF(NOT GTSAM_FOUND AND NOT G2O_FOUND AND NOT WITH_TORO AND NOT CERES_FOUND)
+
+# vim: set et ft=cmake fenc=utf-8 ff=unix sts=0 sw=2 ts=2 :
 ]]

@@ -10,16 +10,9 @@
   <buildtool_depend>catkin</buildtool_depend>
 
   <!-- Dependencies needed to compile this package. -->
-  <build_depend>cmake_modules</build_depend>
-  <build_depend>g2o</build_depend>
-  <build_depend>ceres</build_depend>
-  <build_depend>libpcl-all-dev</build_depend>
-  <build_depend>octomap</build_depend>
   
+
   <!-- Dependencies needed after this package is compiled. -->
-  <run_depend>g2o</run_depend>
-  <run_depend>ceres</run_depend>
-  <run_depend>libpcl-all-dev</run_depend>
-  <run_depend>octomap</run_depend>
+  
  
 </package>

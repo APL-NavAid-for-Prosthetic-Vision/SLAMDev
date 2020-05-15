@@ -23,12 +23,15 @@ message(STATUS "BOOST VERSION: " ${Boost_VERSION})
 if (catkin_FOUND)
     add_definitions(-DROS_AVAILABLE=1)
     SET(OPENVINS_MSCKF_ROOT ${PROJECT_SOURCE_DIR}/../openvins_apl/open_vins/ov_msckf)
+
+    file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/include)
+    file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/bin)
+
     catkin_package(
             CATKIN_DEPENDS roscpp rosbag tf std_msgs geometry_msgs sensor_msgs nav_msgs visualization_msgs cv_bridge ov_core_apl
             INCLUDE_DIRS ${OPENVINS_MSCKF_ROOT}/src
             LIBRARIES ov_msckf_apl_lib
     )
-    
 else()
     message(WARNING "CATKIN NOT FOUND BUILDING WITHOUT ROS!")
 endif()

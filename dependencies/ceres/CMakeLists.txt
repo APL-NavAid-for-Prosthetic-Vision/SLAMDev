@@ -5,26 +5,30 @@ LIST(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/CMakeModules)
 
 find_package(catkin_simple REQUIRED)
 
-catkin_simple(ALL_DEPS_REQUIRED)
-
+catkin_simple()
 
 IF( NOT EIGEN3_INCLUDE_DIRS )
     MESSAGE( FATAL_ERROR "Please point the environment variable EIGEN3_INCLUDE_DIR to the include directory of your Eigen3 installation.")
 ENDIF()
 include_directories(${EIGEN3_INCLUDE_DIRS})
-MESSAGE(STATUS "Eigen Version=${EIGEN3_VERSION} ; INCLUDE_DIRS=${EIGEN3_INCLUDE_DIRS}")
+MESSAGE(STATUS "Eigen Version=${Eigen3_VERSION} ; INCLUDE_DIRS=${EIGEN3_INCLUDE_DIRS}")
 
 include(ExternalProject)
 
-IF(gflags_catkin_FOUND)
-  MESSAGE(STATUS "gflags_catkin_FOUND = ${gflags_catkin_VERSION}; INCLUDE_DIRS=${gflags_catkin_INCLUDE_DIRS}")
-  #MESSAGE(STATUS "gflags_catkin LIBRARIES=${gflags_catkin_LIBRARIES}")
-ENDIF(gflags_catkin_FOUND)
-
-IF(glog_catkin_FOUND)
-  MESSAGE(STATUS "glog_catkin_FOUND = ${glog_catkin_VERSION}; INCLUDE_DIRS=${glog_catkin_INCLUDE_DIRS}")
+IF(glog_FOUND)
+  MESSAGE(STATUS "glog_FOUND = ${glog_VERSION}; INCLUDE_DIRS=${glog_INCLUDE_DIRS}")
   #MESSAGE(STATUS "glog_catkin LIBRARIES=${glog_catkin_LIBRARIES}")
-ENDIF(glog_catkin_FOUND)
+ELSE(glog_FOUND)
+  MESSAGE(FATAL_ERROR "glog was not found!! ")
+ENDIF(glog_FOUND)
+
+IF(gflags_FOUND)
+  MESSAGE(STATUS "gflags_FOUND = ${gflags_VERSION}; INCLUDE_DIRS=${gflags_INCLUDE_DIRS}")
+  #MESSAGE(STATUS "gflags_catkin LIBRARIES=${gflags_LIBRARIES}")
+ELSE(gflags_FOUND)
+  MESSAGE(FATAL_ERROR "gflags was not found!! ")
+ENDIF(gflags_FOUND)
+
 
 IF(suitesparse_FOUND)
   MESSAGE(STATUS "suitesparse  INCLUDE_DIRS=${suitesparse_INCLUDE_DIRS}")
@@ -45,15 +49,16 @@ else (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
 endif (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
 
 ExternalProject_Add(ceres_src
+  PREFIX ceres_src
   GIT_REPOSITORY https://github.com/ceres-solver/ceres-solver.git
   GIT_TAG ${VERSION}
   UPDATE_COMMAND ""
   CONFIGURE_COMMAND cmake
     -DGFLAGS=ON
-    -DGFLAGS_LIBRARY_DIR_HINTS=${gflags_catkin_LIBRARIES}
-    -DGFLAGS_INCLUDE_DIR_HINTS=${gflags_catkin_INCLUDE_DIRS}
-    -DGLOG_INCLUDE_DIR_HINTS=${glog_catkin_INCLUDE_DIRS}
-    -DGLOG_LIBRARY_DIR_HINTS=${glog_catkin_LIBRARIES}
+    -DGFLAGS_LIBRARY_DIR_HINTS=${gflags_LIBRARIES}
+    -DGFLAGS_INCLUDE_DIR_HINTS=${gflags_INCLUDE_DIRS}
+    -DGLOG_INCLUDE_DIR_HINTS=${glog_INCLUDE_DIRS}
+    -DGLOG_LIBRARY_DIR_HINTS=${glog_LIBRARIES}
     -DBUILD_DOCUMENTATION=OFF
     -DSUITESPARSE_INCLUDE_DIR_HINTS=${suitesparse_INCLUDE_DIRS}
     -DSUITESPARSE_LIBRARY_DIR_HINTS=${suitesparse_LIBRARIES}
@@ -73,7 +78,7 @@ ExternalProject_Add(ceres_src
 install(DIRECTORY ${CATKIN_DEVEL_PREFIX}/include/ceres
         DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
         FILES_MATCHING PATTERN "*.h")
-install(DIRECTORY ${CATKIN_DEVEL_PREFIX}/lib/
+install(DIRECTORY ${CATKIN_DEVEL_PREFIX}/lib
         DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
         FILES_MATCHING PATTERN "libceres*")
 cs_export(INCLUDE_DIRS ${CATKIN_DEVEL_PREFIX}/include
