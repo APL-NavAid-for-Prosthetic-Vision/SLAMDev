@@ -1,8 +1,32 @@
 # Top-Level CmakeLists.txt
 # For GNUInstallDirs
 cmake_minimum_required(VERSION 2.8.5)
-PROJECT( RTABMap )
+PROJECT( rtabmap_apl )
 SET(PROJECT_PREFIX rtabmap)
+
+#### Find catkin (the ROS build system)
+find_package(catkin)
+
+find_package(ov_core_apl REQUIRED)
+find_package(ov_eval_apl REQUIRED)
+find_package(ov_msckf_apl REQUIRED)
+
+if(ov_core_apl_FOUND)
+   message(STATUS "ov_core_apl_FOUND was FOUND, INCLUDE=${ov_core_apl_INCLUDE_DIRS}") 
+   message(STATUS "lib=${ov_core_apl_LIBRARIES}")
+endif()
+
+if(ov_msckf_apl_FOUND)
+   message(STATUS "ov_msckf_apl_FOUND was FOUND, INCLUDE=${ov_msckf_apl_INCLUDE_DIRS}") 
+   message(STATUS "lib=${ov_msckf_apl_LIBRARIES}")
+endif()
+
+# Describe catkin project
+if (catkin_FOUND)
+   file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/include)
+   file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/bin)
+   #file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/resources)
+endif()
 
 # Catkin doesn't support multiarch library path, 
 # fix to "lib" if not set by user.
@@ -119,9 +143,15 @@ OPTION( BUILD_SHARED_LIBS "Set to OFF to build static libraries" ON )
 
 
 ####### OUTPUT DIR #######
-SET(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/bin)
-SET(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/bin)
-SET(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/lib)
+if (catkin_FOUND)
+   SET(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CATKIN_DEVEL_PREFIX}/lib)
+   SET(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CATKIN_DEVEL_PREFIX}/bin)
+   SET(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CATKIN_DEVEL_PREFIX}/lib)
+else()
+   SET(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/bin)
+   SET(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/bin)
+   SET(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/lib)
+endif()
 
 # Avoid Visual Studio bin/Release and bin/Debug sub directories
 SET( CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
@@ -205,8 +235,8 @@ ELSE()
 option(PCL_OMP            "With PCL OMP implementations"         ON)
 ENDIF()
 
-set(RTABMAP_QT_VERSION AUTO CACHE STRING "Force a specific Qt version.")
-set_property(CACHE RTABMAP_QT_VERSION PROPERTY STRINGS AUTO 4 5)
+set(rtabmap_apl_QT_VERSION AUTO CACHE STRING "Force a specific Qt version.")
+set_property(CACHE rtabmap_apl_QT_VERSION PROPERTY STRINGS AUTO 4 5)
 
 FIND_PACKAGE(OpenCV REQUIRED QUIET)
 
@@ -278,18 +308,18 @@ IF(WITH_QT)
     # If Qt is here, the GUI will be built
     # look for Qt5 (if vtk>5 is installed) before Qt4
     IF("${VTK_MAJOR_VERSION}" GREATER 5)
-        if(RTABMAP_QT_VERSION STREQUAL "AUTO" OR RTABMAP_QT_VERSION STREQUAL "5")
+        if(rtabmap_apl_QT_VERSION STREQUAL "AUTO" OR rtabmap_apl_QT_VERSION STREQUAL "5")
             FIND_PACKAGE(Qt5 COMPONENTS Widgets Core Gui QUIET)
             IF(Qt5_FOUND)
                 FIND_PACKAGE(Qt5 COMPONENTS Widgets Core Gui OPTIONAL_COMPONENTS Svg)
             ENDIF(Qt5_FOUND)
-        ENDIF(RTABMAP_QT_VERSION STREQUAL "AUTO" OR RTABMAP_QT_VERSION STREQUAL "5")
+        ENDIF(rtabmap_apl_QT_VERSION STREQUAL "AUTO" OR rtabmap_apl_QT_VERSION STREQUAL "5")
     ENDIF("${VTK_MAJOR_VERSION}" GREATER 5)
 
     IF(NOT Qt5_FOUND)
-        IF(RTABMAP_QT_VERSION STREQUAL "AUTO" OR RTABMAP_QT_VERSION STREQUAL "4")
+        IF(rtabmap_apl_QT_VERSION STREQUAL "AUTO" OR rtabmap_apl_QT_VERSION STREQUAL "4")
             FIND_PACKAGE(Qt4 COMPONENTS QtCore QtGui OPTIONAL_COMPONENTS QtSvg)
-        ENDIF(RTABMAP_QT_VERSION STREQUAL "AUTO" OR RTABMAP_QT_VERSION STREQUAL "4")
+        ENDIF(rtabmap_apl_QT_VERSION STREQUAL "AUTO" OR rtabmap_apl_QT_VERSION STREQUAL "4")
     ENDIF(NOT Qt5_FOUND)
         
     IF(QT4_FOUND OR Qt5_FOUND)
@@ -858,6 +888,14 @@ IF(NOT (OpenCV_FOUND AND NOT (OpenCV_VERSION_MAJOR LESS 3)))
 ENDIF(NOT (OpenCV_FOUND AND NOT (OpenCV_VERSION_MAJOR LESS 3)))
 CONFIGURE_FILE(${PROJECT_PREFIX}/Version.h.in ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/corelib/include/${PROJECT_PREFIX}/core/Version.h)
 
+if(catkin_FOUND)
+   file(COPY ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/corelib/include/
+             ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/utilite/include/         
+   DESTINATION ${CATKIN_DEVEL_PREFIX}/include
+   FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp"
+   )
+endif()
+
 ADD_SUBDIRECTORY( utilite )
 ADD_SUBDIRECTORY( corelib )
 
@@ -881,61 +919,78 @@ IF(BUILD_EXAMPLES)
    ADD_SUBDIRECTORY( examples )
 ENDIF(BUILD_EXAMPLES)
 
+#####################
+# Catkin tree structure is available
+#######################
+if(catkin_FOUND)
+    catkin_package(
+        INCLUDE_DIRS ${CATKIN_DEVEL_PREFIX}/include
+        LIBRARIES rtabmap_utilite rtabmap_core
+    )
+endif()
+
+
 #######################
 # Uninstall target, for "make uninstall"
 #######################
-CONFIGURE_FILE(
-  "${CMAKE_CURRENT_SOURCE_DIR}/${PROJECT_PREFIX}/cmake_uninstall.cmake.in"
-  "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_PREFIX}/cmake_uninstall.cmake"
-  IMMEDIATE @ONLY)
 
-ADD_CUSTOM_TARGET(uninstall
-  "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_PREFIX}/cmake_uninstall.cmake")
+if (NOT catkin_FOUND)
+   CONFIGURE_FILE(
+   "${CMAKE_CURRENT_SOURCE_DIR}/${PROJECT_PREFIX}/cmake_uninstall.cmake.in"
+   "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_PREFIX}/cmake_uninstall.cmake"
+   IMMEDIATE @ONLY)
+
+   ADD_CUSTOM_TARGET(uninstall
+   "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_PREFIX}/cmake_uninstall.cmake")
+endif()
 
 ####
-# Setup RTABMapConfig.cmake
+# Setup rtabmap_aplConfig.cmake
 ####
-# Create the RTABMapConfig.cmake and RTABMapConfigVersion files
-file(RELATIVE_PATH REL_INCLUDE_DIR "${CMAKE_INSTALL_PREFIX}/${INSTALL_CMAKE_DIR}" "${CMAKE_INSTALL_PREFIX}/${INSTALL_INCLUDE_DIR}")
-file(RELATIVE_PATH REL_LIB_DIR "${CMAKE_INSTALL_PREFIX}/${INSTALL_CMAKE_DIR}" "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}")
-   
-# ... for the build tree
-set(CONF_INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/corelib/include" 
-                      "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/guilib/include" 
-                      "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/utilite/include")
-set(CONF_LIB_DIR "${CMAKE_ARCHIVE_OUTPUT_DIRECTORY} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
-IF(QT4_FOUND OR Qt5_FOUND)
-   set(CONF_WITH_GUI ON)
-   IF(QT4_FOUND)
-      set(CONF_QT_VERSION 4)
+if (NOT catkin_FOUND)
+   # Create the rtabmap_aplConfig.cmake and rtabmap_aplConfigVersion files
+   file(RELATIVE_PATH REL_INCLUDE_DIR "${CMAKE_INSTALL_PREFIX}/${INSTALL_CMAKE_DIR}" "${CMAKE_INSTALL_PREFIX}/${INSTALL_INCLUDE_DIR}")
+   file(RELATIVE_PATH REL_LIB_DIR "${CMAKE_INSTALL_PREFIX}/${INSTALL_CMAKE_DIR}" "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}")
+      
+   # ... for the build tree
+   set(CONF_INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/corelib/include" 
+                        "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/guilib/include" 
+                        "${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/utilite/include")
+   set(CONF_LIB_DIR "${CMAKE_ARCHIVE_OUTPUT_DIRECTORY} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+   IF(QT4_FOUND OR Qt5_FOUND)
+      set(CONF_WITH_GUI ON)
+      IF(QT4_FOUND)
+         set(CONF_QT_VERSION 4)
+      ELSE()
+         set(CONF_QT_VERSION 5)
+      ENDIF()
    ELSE()
-      set(CONF_QT_VERSION 5)
+      set(CONF_WITH_GUI OFF)
    ENDIF()
-ELSE()
-   set(CONF_WITH_GUI OFF)
-ENDIF()
-configure_file(RTABMapConfig.cmake.in
-  "${PROJECT_BINARY_DIR}/RTABMapConfig.cmake" @ONLY)
-  
-# ... for the install tree
-set(CONF_INCLUDE_DIRS "\${RTABMap_CMAKE_DIR}/${REL_INCLUDE_DIR}")
-set(CONF_LIB_DIR "\${RTABMap_CMAKE_DIR}/${REL_LIB_DIR}")
-configure_file(RTABMapConfig.cmake.in
-  "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/RTABMapConfig.cmake" @ONLY)
-  
-# ... for both
-configure_file(RTABMapConfigVersion.cmake.in
-  "${PROJECT_BINARY_DIR}/RTABMapConfigVersion.cmake" @ONLY)
+   configure_file(rtabmap_aplConfig.cmake.in
+   "${PROJECT_BINARY_DIR}/rtabmap_aplConfig.cmake" @ONLY)
+   
+   # ... for the install tree
+   set(CONF_INCLUDE_DIRS "\${rtabmap_apl_CMAKE_DIR}/${REL_INCLUDE_DIR}")
+   set(CONF_LIB_DIR "\${rtabmap_apl_CMAKE_DIR}/${REL_LIB_DIR}")
+   configure_file(rtabmap_aplConfig.cmake.in
+   "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/rtabmap_aplConfig.cmake" @ONLY)
+   
+   # ... for both
+   configure_file(rtabmap_aplConfigVersion.cmake.in
+   "${PROJECT_BINARY_DIR}/rtabmap_aplConfigVersion.cmake" @ONLY)
 
-# Install the RTABMapConfig.cmake and RTABMapConfigVersion.cmake
-install(FILES
-  "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/RTABMapConfig.cmake"
-  "${PROJECT_BINARY_DIR}/RTABMapConfigVersion.cmake"
-  DESTINATION "${INSTALL_CMAKE_DIR}" COMPONENT devel)
-####
+   # Install the rtabmap_aplConfig.cmake and rtabmap_aplConfigVersion.cmake
+   install(FILES
+   "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/rtabmap_aplConfig.cmake"
+   "${PROJECT_BINARY_DIR}/rtabmap_aplConfigVersion.cmake"
+   DESTINATION "${INSTALL_CMAKE_DIR}" COMPONENT devel)
+   ####
 
-### Install package.xml for catkin
-install(FILES package.xml DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/${PROJECT_PREFIX}")
+   ### Install package.xml for catkin
+   install(FILES package.xml DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/${PROJECT_PREFIX}")
+endif()
+
 #[[
 #######################
 # CPACK (Packaging)

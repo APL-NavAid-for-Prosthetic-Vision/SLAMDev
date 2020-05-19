@@ -19,19 +19,25 @@ message(STATUS "EIGEN VERSION: " ${EIGEN3_VERSION})
 message(STATUS "OPENCV VERSION: " ${OpenCV_VERSION})
 message(STATUS "BOOST VERSION: " ${Boost_VERSION})
 
+SET(OPENVINS_MSCKF_ROOT ${PROJECT_SOURCE_DIR}/../openvins_apl/open_vins/ov_msckf)
 # Describe catkin project
 if (catkin_FOUND)
     add_definitions(-DROS_AVAILABLE=1)
-    SET(OPENVINS_MSCKF_ROOT ${PROJECT_SOURCE_DIR}/../openvins_apl/open_vins/ov_msckf)
-
+    
     file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/include)
     file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/bin)
 
-    catkin_package(
-            CATKIN_DEPENDS roscpp rosbag tf std_msgs geometry_msgs sensor_msgs nav_msgs visualization_msgs cv_bridge ov_core_apl
-            INCLUDE_DIRS ${OPENVINS_MSCKF_ROOT}/src
-            LIBRARIES ov_msckf_apl_lib
+    file(COPY ${OPENVINS_MSCKF_ROOT}/src/
+        DESTINATION ${CATKIN_DEVEL_PREFIX}/include/${PROJECT_NAME}/
+        FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp"
     )
+
+    catkin_package(
+        CATKIN_DEPENDS roscpp rosbag tf std_msgs geometry_msgs sensor_msgs nav_msgs visualization_msgs cv_bridge ov_core_apl
+        INCLUDE_DIRS ${CATKIN_DEVEL_PREFIX}/include/${PROJECT_NAME}
+        LIBRARIES ov_msckf_apl_lib
+    )
+       
 else()
     message(WARNING "CATKIN NOT FOUND BUILDING WITHOUT ROS!")
 endif()
@@ -100,8 +106,12 @@ if (catkin_FOUND)
 endif()
 add_library(ov_msckf_apl_lib SHARED ${library_source_files})
 target_link_libraries(ov_msckf_apl_lib ${thirdparty_libraries})
-target_include_directories(ov_msckf_apl_lib PUBLIC ${OPENVINS_MSCKF_ROOT}/src)
 
+if (catkin_FOUND)
+    target_include_directories(ov_msckf_apl_lib PUBLIC ${CATKIN_DEVEL_PREFIX}/include/${PROJECT_NAME}/)
+else ()
+    target_include_directories(ov_msckf_apl_lib PUBLIC ${OPENVINS_MSCKF_ROOT}/src)
+endif()
 
 ##################################################
 # Make binary files!
@@ -133,22 +143,3 @@ target_link_libraries(test_sim_meas ov_msckf_apl_lib ${thirdparty_libraries})
 add_executable(test_sim_repeat ${OPENVINS_MSCKF_ROOT}/src/test_sim_repeat.cpp)
 target_link_libraries(test_sim_repeat ov_msckf_apl_lib ${thirdparty_libraries})
 
-
-##################################################
-#  install libraries catkin
-##################################################
-
-if (catkin_FOUND)
-
-    #[[ might not be needed , TODO:check and remove
-    install(TARGETS ov_msckf_apl_lib
-            RUNTIME DESTINATION "${CATKIN_PACKAGE_BIN_DESTINATION}" COMPONENT runtime
-            LIBRARY DESTINATION "${CATKIN_PACKAGE_LIB_DESTINATION}" COMPONENT devel
-            ARCHIVE DESTINATION "${CATKIN_PACKAGE_LIB_DESTINATION}" COMPONENT devel)
-
-    install(DIRECTORY ${OPENVINS_MSCKF_ROOT}
-            DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
-            COMPONENT devel 
-            FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp")
-    ]] 
-endif()

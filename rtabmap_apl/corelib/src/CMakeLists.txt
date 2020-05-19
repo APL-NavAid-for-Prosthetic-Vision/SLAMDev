@@ -140,15 +140,32 @@ IF(MSVC)
     SET(SRC_FILES ${SRC_FILES} ${HEADERS})
 ENDIF(MSVC)
 
-SET(INCLUDE_DIRS
-    ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/utilite/include
-	${CORELIBS_SRC_FILES}/../include
-	${CORELIBS_SRC_FILES}
-	${CMAKE_CURRENT_BINARY_DIR}
-    ${OpenCV_INCLUDE_DIRS}
-	${PCL_INCLUDE_DIRS}
-	${ZLIB_INCLUDE_DIRS}
-)
+if(catkin_FOUND)
+
+	file(COPY ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/corelib/src/         
+		DESTINATION ${CATKIN_DEVEL_PREFIX}/include/${PROJECT_PREFIX}/core
+		FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp"
+	)
+	SET(INCLUDE_DIRS
+		${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/utilite/include
+		${CATKIN_DEVEL_PREFIX}/include
+		${CATKIN_DEVEL_PREFIX}/include/${PROJECT_PREFIX}/core
+		${CMAKE_CURRENT_BINARY_DIR}
+		${OpenCV_INCLUDE_DIRS}
+		${PCL_INCLUDE_DIRS}
+		${ZLIB_INCLUDE_DIRS}
+	)
+elseif()
+	SET(INCLUDE_DIRS
+		${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/utilite/include
+		${CORELIBS_SRC_FILES}/../include
+		${CORELIBS_SRC_FILES}
+		${CMAKE_CURRENT_BINARY_DIR}
+		${OpenCV_INCLUDE_DIRS}
+		${PCL_INCLUDE_DIRS}
+		${ZLIB_INCLUDE_DIRS}
+	)
+endif()
 
 SET(LIBRARIES
 	${OpenCV_LIBS} 
@@ -600,34 +617,28 @@ foreach(arg ${R})
    set(RESOURCES "${RESOURCES}" "${arg}")
 endforeach(arg ${R})
 
-SET(RESOURCES_HEADERS 
-	${CMAKE_CURRENT_BINARY_DIR}/DatabaseSchema_sql.h 
-)
+if (catkin_FOUND)
 
-IF(ANDROID)
-
-   IF(NOT RTABMAP_RES_TOOL)
-      find_host_program(RTABMAP_RES_TOOL rtabmap-res_tool PATHS ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
-      IF(NOT RTABMAP_RES_TOOL)
-         MESSAGE( FATAL_ERROR "RTABMAP_RES_TOOL is not defined (it is the path to \"rtabmap-res_tool\" application created by a non-Android build)." )
-      ENDIF(NOT RTABMAP_RES_TOOL)
-   ENDIF(NOT RTABMAP_RES_TOOL)
-
-   ADD_CUSTOM_COMMAND(
-      OUTPUT ${RESOURCES_HEADERS}
-      COMMAND ${RTABMAP_RES_TOOL} -n rtabmap -p ${CMAKE_CURRENT_BINARY_DIR} ${RESOURCES}
-      COMMENT "[Creating resources]"
-      DEPENDS ${R}
-   )
-ELSE()
-   ADD_CUSTOM_COMMAND(
-      OUTPUT ${RESOURCES_HEADERS}
-      COMMAND ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/rtabmap-res_tool -n rtabmap -p ${CMAKE_CURRENT_BINARY_DIR} ${RESOURCES}
-      COMMENT "[Creating resources]"
-      DEPENDS ${R} res_tool
-   )
-ENDIF()
-
+	SET(RESOURCES_HEADERS 
+		${CATKIN_DEVEL_PREFIX}/include/rtabmap/core/DatabaseSchema_sql.h 
+	)
+	ADD_CUSTOM_COMMAND(
+		OUTPUT ${RESOURCES_HEADERS}
+		COMMAND ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/rtabmap-res_tool -n rtabmap -p ${CATKIN_DEVEL_PREFIX}/include/rtabmap/core ${RESOURCES}
+		COMMENT "[Creating resources]"
+		DEPENDS ${R} res_tool
+	)
+else()
+	SET(RESOURCES_HEADERS 
+		${CMAKE_CURRENT_BINARY_DIR}/DatabaseSchema_sql.h 
+	)
+	ADD_CUSTOM_COMMAND(
+		OUTPUT ${RESOURCES_HEADERS}
+		COMMAND ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/rtabmap-res_tool -n rtabmap -p ${CMAKE_CURRENT_BINARY_DIR} ${RESOURCES}
+		COMMENT "[Creating resources]"
+		DEPENDS ${R} res_tool
+	)
+endif()
 ####################################
 # Generate resources files END
 ####################################
@@ -650,13 +661,15 @@ SET_TARGET_PROPERTIES(
      SOVERSION ${RTABMAP_MAJOR_VERSION}.${RTABMAP_MINOR_VERSION}
 )
 
-INSTALL(TARGETS rtabmap_core
-        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT runtime
-        LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT devel
-        ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT devel)
-		
-install(DIRECTORY ${CORELIBS_SRC_FILES}/../include/ 
-		DESTINATION "${INSTALL_INCLUDE_DIR}"
-		COMPONENT devel 
-		FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp" 
-		PATTERN ".svn" EXCLUDE)
+if(NOT catkin_FOUND)
+	INSTALL(TARGETS rtabmap_core
+			RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT runtime
+			LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT devel
+			ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT devel)
+			
+	install(DIRECTORY ${CORELIBS_SRC_FILES}/../include/ 
+			DESTINATION "${INSTALL_INCLUDE_DIR}"
+			COMPONENT devel 
+			FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp" 
+			PATTERN ".svn" EXCLUDE)
+endif()

@@ -28,10 +28,19 @@ endif()
 if (catkin_FOUND)
     add_definitions(-DROS_AVAILABLE=1)
     SET(OPENVINS_EVAL_ROOT ${PROJECT_SOURCE_DIR}/../openvins_apl/open_vins/ov_eval)
+    
+    file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/include)
+    file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/bin)
+
+    file(COPY ${OPENVINS_EVAL_ROOT}/src/
+        DESTINATION ${CATKIN_DEVEL_PREFIX}/include/${PROJECT_NAME}/
+        FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp"
+    )
+
     catkin_package(
-            CATKIN_DEPENDS roscpp rospy geometry_msgs nav_msgs sensor_msgs
-            INCLUDE_DIRS ${OPENVINS_EVAL_ROOT}/src
-            LIBRARIES ov_eval_apl_lib
+        CATKIN_DEPENDS roscpp rospy geometry_msgs nav_msgs sensor_msgs
+        INCLUDE_DIRS ${CATKIN_DEVEL_PREFIX}/include/${PROJECT_NAME}/
+        LIBRARIES ov_eval_apl_lib
     )
 
 else()
@@ -138,22 +147,6 @@ if (catkin_FOUND)
     
 endif()
 
-##################################################
-#  install libraries catkin
-##################################################
 
-if (catkin_FOUND)
-    #[[
-    install(TARGETS ov_eval_apl_lib
-            RUNTIME DESTINATION "${CATKIN_PACKAGE_BIN_DESTINATION}" COMPONENT runtime
-            LIBRARY DESTINATION "${CATKIN_PACKAGE_LIB_DESTINATION}" COMPONENT devel
-            ARCHIVE DESTINATION "${CATKIN_PACKAGE_LIB_DESTINATION}" COMPONENT devel)
-
-    install(DIRECTORY ${OPENVINS_EVAL_ROOT}
-            DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
-            COMPONENT devel 
-            FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp")
-   ]]
-endif()
 
 

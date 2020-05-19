@@ -7,3 +7,6 @@
 [submodule "rtabmap_apl/rtabmap"]
 	path = rtabmap_apl/rtabmap
 	url = https://github.com/introlab/rtabmap.git
+[submodule "rtabmap_ros_apl/repository/rtabmap_ros"]
+	path = rtabmap_ros_apl/repository/rtabmap_ros
+	url = https://github.com/introlab/rtabmap_ros.git

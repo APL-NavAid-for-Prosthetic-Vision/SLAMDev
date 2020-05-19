@@ -20,10 +20,19 @@ message(STATUS "BOOST VERSION: " ${Boost_VERSION})
 if (catkin_FOUND)
     add_definitions(-DROS_AVAILABLE=1)
     SET(OPENVINS_CORE_ROOT ${PROJECT_SOURCE_DIR}/../openvins_apl/open_vins/ov_core)
+    
+    file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/include)
+    file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/bin)
+
+    file(COPY ${OPENVINS_CORE_ROOT}/src/
+        DESTINATION ${CATKIN_DEVEL_PREFIX}/include/${PROJECT_NAME}/
+        FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp"
+    )
+
     catkin_package(
-            CATKIN_DEPENDS roscpp rosbag tf std_msgs geometry_msgs sensor_msgs nav_msgs visualization_msgs cv_bridge
-            INCLUDE_DIRS ${OPENVINS_CORE_ROOT}/src
-            LIBRARIES ov_core_apl_lib
+        CATKIN_DEPENDS roscpp rosbag tf std_msgs geometry_msgs sensor_msgs nav_msgs visualization_msgs cv_bridge
+        INCLUDE_DIRS ${CATKIN_DEVEL_PREFIX}/include/${PROJECT_NAME}/
+        LIBRARIES ov_core_apl_lib
     )
 
 else()
@@ -82,8 +91,12 @@ add_library(ov_core_apl_lib SHARED
         ${OPENVINS_CORE_ROOT}/src/feat/FeatureInitializer.cpp
 )
 target_link_libraries(ov_core_apl_lib ${thirdparty_libraries})
-target_include_directories(ov_core_apl_lib PUBLIC ${OPENVINS_CORE_ROOT}/src)
 
+if (catkin_FOUND)
+    target_include_directories(ov_core_apl_lib PUBLIC ${CATKIN_DEVEL_PREFIX}/include/${PROJECT_NAME})
+else ()
+    target_include_directories(ov_core_apl_lib PUBLIC ${OPENVINS_CORE_ROOT}/src)
+endif()
 
 ##################################################
 # Make binary files!

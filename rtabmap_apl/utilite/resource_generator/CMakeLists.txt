@@ -4,10 +4,15 @@ SET(SRC_FILES
     ${RTAB_RESOURCE_GENERATOR_FILES}/main.cpp
 )
 
-SET(INCLUDE_DIRS
+if(catkin_FOUND)
+  SET(INCLUDE_DIRS
+    ${CATKIN_DEVEL_PREFIX}/include
+  )
+else()
+  SET(INCLUDE_DIRS
     ${RTAB_UTILITE_SRC_FILES}/include
-)
-
+  )
+endif()
 # Make sure the compiler can find include files from our library.
 INCLUDE_DIRECTORIES(${INCLUDE_DIRS})
 
@@ -24,6 +29,8 @@ SET_TARGET_PROPERTIES(
   OUTPUT_NAME rtabmap-res_tool
 )
 
-INSTALL(TARGETS res_tool
-		RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT runtime
-		BUNDLE DESTINATION "${CMAKE_BUNDLE_LOCATION}" COMPONENT runtime)
+if(NOT catkin_FOUND)
+  INSTALL(TARGETS res_tool
+      RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT runtime
+      BUNDLE DESTINATION "${CMAKE_BUNDLE_LOCATION}" COMPONENT runtime)
+endif()

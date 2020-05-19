@@ -1,6 +1,6 @@
 <package>
   <name>rtabmap_apl</name>
-  <version>0.1.0</version>
+  <version>0.20.0</version>
   <description>rtabmap_APL overwrites and adds functionalities to RTAB-MAP</description>
   <maintainer email="nicolas.norena@jhuapl.edu">Nicolas Norena-Acosta</maintainer>
   <author>Nicolas Norena-Acosta</author>
