@@ -139,7 +139,7 @@ generate_messages(
 )
 
 #add dynamic reconfigure api
-#generate_dynamic_reconfigure_options(${RTABMAP_ROS_PATH}/cfg/Camera.cfg)
+generate_dynamic_reconfigure_options(${RTABMAP_ROS_PATH}/cfg/Camera.cfg)
 
 ###################################
 ## catkin specific configuration ##
@@ -177,12 +177,9 @@ catkin_package(
 )
 ]]
 
-SET(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CATKIN_DEVEL_PREFIX}/lib)
-SET(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CATKIN_DEVEL_PREFIX}/bin)
-SET(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CATKIN_DEVEL_PREFIX}/lib)
 
 catkin_package(
-  INCLUDE_DIRS include
+  INCLUDE_DIRS ${RTABMAP_ROS_PATH}/include
   LIBRARIES rtabmap_ros
   CATKIN_DEPENDS cv_bridge roscpp rospy sensor_msgs std_msgs std_srvs nav_msgs geometry_msgs 
                  image_transport tf tf_conversions tf2_ros eigen_conversions pcl_conversions 
@@ -326,14 +323,22 @@ add_dependencies(rtabmap_plugins ${${PROJECT_NAME}_EXPORTED_TARGETS})
 add_executable(rtabmap ${RTABMAP_ROS_PATH}/src/CoreNode.cpp)
 target_link_libraries(rtabmap ${Libraries})
 
-#[[
-add_executable(rtabmap_rgbd_odometry ${RTABMAP_ROS_PATH}/src/RGBDOdometryNode.cpp)
-target_link_libraries(rtabmap_rgbd_odometry ${Libraries})
-set_target_properties(rtabmap_rgbd_odometry PROPERTIES OUTPUT_NAME "rgbd_odometry")
 
 add_executable(rtabmap_stereo_odometry ${RTABMAP_ROS_PATH}/src/StereoOdometryNode.cpp)
 target_link_libraries(rtabmap_stereo_odometry ${Libraries})
 set_target_properties(rtabmap_stereo_odometry PROPERTIES OUTPUT_NAME "stereo_odometry")
+
+add_executable(rtabmap_rgbd_odometry ${RTABMAP_ROS_PATH}/src/RGBDOdometryNode.cpp)
+target_link_libraries(rtabmap_rgbd_odometry ${Libraries})
+set_target_properties(rtabmap_rgbd_odometry PROPERTIES OUTPUT_NAME "rgbd_odometry")
+
+add_executable(rtabmap_rgbd_relay ${RTABMAP_ROS_PATH}/src/RGBDRelayNode.cpp)
+target_link_libraries(rtabmap_rgbd_relay ${Libraries})
+set_target_properties(rtabmap_rgbd_relay PROPERTIES OUTPUT_NAME "rgbd_relay")
+
+add_executable(rtabmap_rgbd_sync ${RTABMAP_ROS_PATH}/src/RGBDSyncNode.cpp)
+target_link_libraries(rtabmap_rgbd_sync ${Libraries})
+set_target_properties(rtabmap_rgbd_sync PROPERTIES OUTPUT_NAME "rgbd_sync")
 
 add_executable(rtabmap_rgbdicp_odometry ${RTABMAP_ROS_PATH}/src/RGBDICPOdometryNode.cpp)
 target_link_libraries(rtabmap_rgbdicp_odometry ${Libraries})
@@ -342,14 +347,6 @@ set_target_properties(rtabmap_rgbdicp_odometry PROPERTIES OUTPUT_NAME "rgbdicp_o
 add_executable(rtabmap_icp_odometry ${RTABMAP_ROS_PATH}/src/ICPOdometryNode.cpp)
 target_link_libraries(rtabmap_icp_odometry ${Libraries})
 set_target_properties(rtabmap_icp_odometry PROPERTIES OUTPUT_NAME "icp_odometry")
-
-add_executable(rtabmap_rgbd_sync ${RTABMAP_ROS_PATH}/src/RGBDSyncNode.cpp)
-target_link_libraries(rtabmap_rgbd_sync ${Libraries})
-set_target_properties(rtabmap_rgbd_sync PROPERTIES OUTPUT_NAME "rgbd_sync")
-
-add_executable(rtabmap_rgbd_relay ${RTABMAP_ROS_PATH}/src/RGBDRelayNode.cpp)
-target_link_libraries(rtabmap_rgbd_relay ${Libraries})
-set_target_properties(rtabmap_rgbd_relay PROPERTIES OUTPUT_NAME "rgbd_relay")
 
 add_executable(rtabmap_map_optimizer ${RTABMAP_ROS_PATH}/src/MapOptimizerNode.cpp)
 target_link_libraries(rtabmap_map_optimizer rtabmap_ros)
@@ -363,7 +360,6 @@ add_executable(rtabmap_imu_to_tf ${RTABMAP_ROS_PATH}/src/ImuToTFNode.cpp)
 target_link_libraries(rtabmap_imu_to_tf ${Libraries})
 set_target_properties(rtabmap_imu_to_tf PROPERTIES OUTPUT_NAME "imu_to_tf")
 
-]]
 
 #[[
 # If find_object_2d is found, add save objects example
@@ -530,7 +526,7 @@ ENDIF(costmap_2d_FOUND)
 #############
 ## Install ##
 #############
-#[[
+
 ## Mark executable scripts (Python etc.) for installation
 ## in contrast to setup.py, you can choose the destination
 install(PROGRAMS
@@ -541,7 +537,7 @@ install(PROGRAMS
    ${RTABMAP_ROS_PATH}/scripts/yaml_to_camera_info.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
-]]
+
 
 
 ## Mark executables and/or libraries for installation
@@ -549,11 +545,11 @@ install(TARGETS
    rtabmap_sync
    rtabmap_ros
    rtabmap_plugins 
-   #rtabmap_apl 
-   #rtabmap_rgbd_odometry 
-   #rtabmap_icp_odometry
-   #rtabmap_rgbdicp_odometry 
-   #rtabmap_stereo_odometry
+   rtabmap 
+   rtabmap_rgbd_odometry 
+   rtabmap_icp_odometry
+   rtabmap_rgbdicp_odometry 
+   rtabmap_stereo_odometry
    #rtabmap_map_assembler
    #rtabmap_map_optimizer
    #rtabmap_data_player
@@ -561,8 +557,8 @@ install(TARGETS
    #rtabmap_pointcloud_to_depthimage
    #rtabmap_point_cloud_assembler
    #rtabmap_camera
-   #rtabmap_rgbd_sync
-   #rtabmap_rgbd_relay
+   rtabmap_rgbd_sync
+   rtabmap_rgbd_relay
    ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
    LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
    RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
@@ -579,23 +575,22 @@ IF(RTABMAP_GUI)
 ENDIF(RTABMAP_GUI)
 ]]
 
-#[[
+
 ## Mark cpp header files for installation
 install(DIRECTORY ${RTABMAP_ROS_PATH}/include/${PROJECT_NAME}/
    DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
    FILES_MATCHING PATTERN "*.h"
    PATTERN ".svn" EXCLUDE
 )
-]]
 
-#[[
+
 ## Mark other files for installation (e.g. launch and bag files, etc.)
 install(FILES
    launch/rtabmap.launch
    launch/rgbd_mapping.launch
    launch/stereo_mapping.launch
-   launch/data_recorder.launch
-   launch/rgbd_mapping_kinect2.launch
+   #launch/data_recorder.launch
+   #launch/rgbd_mapping_kinect2.launch
    DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/launch
 )
 install(DIRECTORY 
@@ -604,14 +599,14 @@ install(DIRECTORY
    launch/demo
    DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/launch
 )
-]]
-#[[
+
+
 ## install plugins/nodelets xml
 install(FILES
-   ${RTABMAP_ROS_PATH}/nodelet_plugins.xml
+   nodelet_plugins.xml
    DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
 )
-]]
+
 #[[
 IF(rviz_FOUND)
     install(TARGETS 

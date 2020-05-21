@@ -12,7 +12,7 @@
 
     <!-- imu starting thresholds -->
     <arg name="init_window_time"  default="0.75" /> <!-- default="0.75" Amount of time we will initialize over (seconds) -->
-    <arg name="init_imu_thresh"   default="2.0" />  <!-- defautl="1.5" Variance threshold on our acceleration to be classified as moving-->
+    <arg name="init_imu_thresh"   default="1.5" />  <!-- defautl="1.5" Variance threshold on our acceleration to be classified as moving-->
 
     <!-- saving trajectory path and timing information -->
     <arg name="dosave"      default="false" />

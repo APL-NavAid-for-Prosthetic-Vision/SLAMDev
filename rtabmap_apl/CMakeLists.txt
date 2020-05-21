@@ -7,6 +7,7 @@ SET(PROJECT_PREFIX rtabmap)
 #### Find catkin (the ROS build system)
 find_package(catkin)
 
+#[[
 find_package(ov_core_apl REQUIRED)
 find_package(ov_eval_apl REQUIRED)
 find_package(ov_msckf_apl REQUIRED)
@@ -20,6 +21,7 @@ if(ov_msckf_apl_FOUND)
    message(STATUS "ov_msckf_apl_FOUND was FOUND, INCLUDE=${ov_msckf_apl_INCLUDE_DIRS}") 
    message(STATUS "lib=${ov_msckf_apl_LIBRARIES}")
 endif()
+]]
 
 # Describe catkin project
 if (catkin_FOUND)
@@ -904,19 +906,19 @@ IF(ANDROID)
       #ADD_SUBDIRECTORY( app )
    ENDIF(BUILD_APP)
 ELSEIF(Qt5_FOUND OR (QT4_FOUND AND QT_QTCORE_FOUND AND QT_QTGUI_FOUND))
-   #ADD_SUBDIRECTORY( guilib )
+   ADD_SUBDIRECTORY( guilib )
    IF(BUILD_APP)
-      #ADD_SUBDIRECTORY( app )
+      ADD_SUBDIRECTORY( app )
    ENDIF(BUILD_APP)
 ELSEIF(WITH_QT)
    MESSAGE(WARNING "Qt not found, the GUI lib and the stand-alone application will not be compiled...")
 ENDIF()
 
 IF(BUILD_TOOLS)
-   ADD_SUBDIRECTORY( tools )
+   #ADD_SUBDIRECTORY( tools )
 ENDIF(BUILD_TOOLS)
 IF(BUILD_EXAMPLES)
-   ADD_SUBDIRECTORY( examples )
+   #ADD_SUBDIRECTORY( examples )
 ENDIF(BUILD_EXAMPLES)
 
 #####################

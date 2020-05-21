@@ -1,7 +1,9 @@
 <package>
   <name>rtabmap_ros</name>
-  <version>0.1.0</version>
+  <version>0.20.0</version>
   <description>RTAB-Map_apl's ros-pkg. RTAB-Map_apl is a library that wraps RTAB-Map library</description>
+
+  <!-- author and maintainer referes to this is  fork from the original RTABMap_ros -->
   <maintainer email="nicolas.norena@jhuapl.edu">Nicolas Norena-Acosta</maintainer>
   <author>Nicolas Norena-Acosta</author>
 
@@ -91,11 +93,11 @@
 
   <build_depend>libpcl-all-dev</build_depend>
 
-  <!--
+  
   <export>
-	<nodelet plugin="${prefix}/nodelet_plugins.xml" />
-	<rviz plugin="${prefix}/rviz_plugins.xml"/>
-	<costmap_2d plugin="${prefix}/costmap_plugins.xml"/>
+	<nodelet plugin="${prefix}/repository/rtabmap_ros/nodelet_plugins.xml" />
+	<rviz plugin="${prefix}/repository/rtabmap_ros/rviz_plugins.xml"/>
+	<costmap_2d plugin="${prefix}/repository/rtabmap_ros/costmap_plugins.xml"/>
   </export>
-  -->
+  
 </package>
