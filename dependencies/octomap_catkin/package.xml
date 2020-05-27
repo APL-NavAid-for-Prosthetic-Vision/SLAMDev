@@ -1,6 +1,6 @@
 <package>
-  <name>octomap</name>
-  <version>1.9.5</version>
+  <name>octomap_catkin</name>
+  <version>1.9.0</version>
   <description>OctoMap - An Efficient Probabilistic 3D Mapping Framework Based on Octrees.</description>
   
   <url type="website">http://octomap.github.io</url>
@@ -14,5 +14,9 @@
 
   <buildtool_depend>catkin</buildtool_depend>
   <buildtool_depend>catkin_simple</buildtool_depend>
-
+  <buildtool_depend>cmake</buildtool_depend> 
+  
+  <export>
+    <build_type>cmake</build_type>
+  </export>
 </package>

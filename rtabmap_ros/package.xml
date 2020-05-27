@@ -37,7 +37,8 @@
   <build_depend>move_base_msgs</build_depend>
   <build_depend>image_geometry</build_depend>
   <build_depend>pluginlib</build_depend>
-
+  <build_depend>octomap_msgs</build_depend>
+  
   <!-- 
     <build_depend>visualization_msgs</build_depend>
     <build_depend>rviz</build_depend>
@@ -46,7 +47,6 @@
   <build_depend>rtabmap</build_depend>
   <build_depend>move_base_msgs</build_depend>
   <build_depend>costmap_2d</build_depend>
-  <build_depend>octomap_msgs</build_depend>
   <build_depend>find_object_2d</build_depend>
    -->
 
@@ -76,16 +76,16 @@
   <run_depend>move_base_msgs</run_depend>
   <run_depend>image_geometry</run_depend>
   <run_depend>pluginlib</run_depend>
-
+  <run_depend>octomap_msgs</run_depend>
+ 
   <!-- 
     <run_depend>visualization_msgs</run_depend>
-    <run_depend>rviz</run_depend> 
-  <run_depend>message_filters</run_depend>
+   <run_depend>rviz</run_depend> 
+   <run_depend>message_filters</run_depend>
   <run_depend>class_loader</run_depend>
   <run_depend>rtabmap</run_depend>
   
   <run_depend>costmap_2d</run_depend>
-  <run_depend>octomap_msgs</run_depend>
  
   <run_depend>find_object_2d</run_depend>
   

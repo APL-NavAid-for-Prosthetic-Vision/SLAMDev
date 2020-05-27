@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.0.2)
-project(octomap)
+project(octomap_catkin)
 
 LIST(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/CMakeModules)
 
@@ -12,7 +12,7 @@ include(ExternalProject)
 file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/include)
 file(MAKE_DIRECTORY ${CATKIN_DEVEL_PREFIX}/bin)
 
-set(VERSION 1.9.5)
+set(VERSION 1.9.0)
 ExternalProject_Add(
     octomap_src
     GIT_REPOSITORY https://github.com/OctoMap/octomap.git

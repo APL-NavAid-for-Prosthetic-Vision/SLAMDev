@@ -36,7 +36,7 @@ find_package(catkin REQUIRED COMPONENTS
 
 # Optional components
 #find_package(costmap_2d)
-#find_package(octomap_msgs)
+find_package(octomap_msgs)
 #find_package(apriltag_ros)
 #find_package(rviz)
 #find_package(find_object_2d)
@@ -61,7 +61,6 @@ IF(RTABMAP_SYNC_USER_DATA)
 add_definitions("-DRTABMAP_SYNC_USER_DATA")
 ENDIF(RTABMAP_SYNC_USER_DATA)
 
-#[[
 #Qt stuff
 # If librtabmap_gui.so is found, rtabmapviz will be built
 # If rviz is found, plugins will be built
@@ -82,7 +81,6 @@ IF(RTABMAP_GUI OR rviz_FOUND)
       ENDIF()
    ENDIF()   
 ENDIF(RTABMAP_GUI OR rviz_FOUND)
-]]
 
 ## Uncomment this if the package has a setup.py. This macro ensures
 ## modules and global scripts declared therein get installed
@@ -267,7 +265,7 @@ ELSE()
    ADD_DEFINITIONS("-DCV_BRIDGE_HYDRO")
 ENDIF()   
 
-#[[
+
 # If octomap is found, add definition
 IF(octomap_msgs_FOUND)
 MESSAGE(STATUS "WITH octomap_msgs")
@@ -293,7 +291,6 @@ SET(Libraries
 )
 ADD_DEFINITIONS("-DWITH_APRILTAG_ROS")
 ENDIF(apriltag_ros_FOUND)
-]]
 
 ############################
 ## Declare a cpp library
@@ -322,7 +319,6 @@ add_dependencies(rtabmap_plugins ${${PROJECT_NAME}_EXPORTED_TARGETS})
 
 add_executable(rtabmap ${RTABMAP_ROS_PATH}/src/CoreNode.cpp)
 target_link_libraries(rtabmap ${Libraries})
-
 
 add_executable(rtabmap_stereo_odometry ${RTABMAP_ROS_PATH}/src/StereoOdometryNode.cpp)
 target_link_libraries(rtabmap_stereo_odometry ${Libraries})
@@ -360,7 +356,6 @@ add_executable(rtabmap_imu_to_tf ${RTABMAP_ROS_PATH}/src/ImuToTFNode.cpp)
 target_link_libraries(rtabmap_imu_to_tf ${Libraries})
 set_target_properties(rtabmap_imu_to_tf PROPERTIES OUTPUT_NAME "imu_to_tf")
 
-
 #[[
 # If find_object_2d is found, add save objects example
 IF(find_object_2d_FOUND)
@@ -393,7 +388,9 @@ IF(RTABMAP_GUI)
 ELSE()
     MESSAGE(WARNING "Found RTAB-Map built without its GUI library. Node rtabmapviz will not be built!")
 ENDIF()
+]]
 
+#[[
 add_executable(rtabmap_data_player src/DbPlayerNode.cpp)
 target_link_libraries(rtabmap_data_player rtabmap_ros)
 set_target_properties(rtabmap_data_player PROPERTIES OUTPUT_NAME "data_player")
@@ -409,7 +406,9 @@ set_target_properties(rtabmap_pointcloud_to_depthimage PROPERTIES OUTPUT_NAME "p
 add_executable(rtabmap_point_cloud_assembler src/PointCloudAssemblerNode.cpp)
 target_link_libraries(rtabmap_point_cloud_assembler ${Libraries})
 set_target_properties(rtabmap_point_cloud_assembler PROPERTIES OUTPUT_NAME "point_cloud_assembler")
+]]
 
+#[[
 # If rviz is found, add plugins
 IF(rviz_FOUND)
 
@@ -499,7 +498,9 @@ IF(rviz_FOUND)
     add_dependencies(rtabmap_rviz_plugins ${${PROJECT_NAME}_EXPORTED_TARGETS})
 
 ENDIF(rviz_FOUND)
+]]
 
+#[[
 # If costmap_2d is found, add the plugins
 IF(costmap_2d_FOUND)
     MESSAGE(STATUS "WITH costmap_2d")
@@ -520,8 +521,8 @@ IF(costmap_2d_FOUND)
       ${costmap_2d_LIBRARIES}
     )
 ENDIF(costmap_2d_FOUND)
-]]
 
+]]
 
 #############
 ## Install ##
@@ -575,7 +576,6 @@ IF(RTABMAP_GUI)
 ENDIF(RTABMAP_GUI)
 ]]
 
-
 ## Mark cpp header files for installation
 install(DIRECTORY ${RTABMAP_ROS_PATH}/include/${PROJECT_NAME}/
    DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
@@ -583,7 +583,7 @@ install(DIRECTORY ${RTABMAP_ROS_PATH}/include/${PROJECT_NAME}/
    PATTERN ".svn" EXCLUDE
 )
 
-
+#[[
 ## Mark other files for installation (e.g. launch and bag files, etc.)
 install(FILES
    launch/rtabmap.launch
@@ -599,7 +599,7 @@ install(DIRECTORY
    launch/demo
    DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/launch
 )
-
+]]
 
 ## install plugins/nodelets xml
 install(FILES
@@ -607,7 +607,6 @@ install(FILES
    DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
 )
 
-#[[
 IF(rviz_FOUND)
     install(TARGETS 
        rtabmap_rviz_plugins
@@ -621,6 +620,7 @@ IF(rviz_FOUND)
     )
 ENDIF(rviz_FOUND)
 
+#[[
 IF(costmap_2d_FOUND)
     install(TARGETS 
        rtabmap_costmap_plugins
