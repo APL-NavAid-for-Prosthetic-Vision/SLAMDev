@@ -16,30 +16,20 @@ if (POLICY CMP0042)
 endif (POLICY CMP0042)
 ]]
 
-#[[
 ## Find catkin macros and libraries
 find_package(catkin REQUIRED COMPONENTS
              cv_bridge roscpp rospy sensor_msgs std_msgs std_srvs nav_msgs geometry_msgs visualization_msgs
              image_transport tf tf_conversions tf2_ros eigen_conversions laser_geometry pcl_conversions 
              pcl_ros nodelet dynamic_reconfigure message_filters class_loader rosgraph_msgs
-             genmsg stereo_msgs move_base_msgs image_geometry pluginlib
-)
-]]
-
-## Find catkin macros and libraries
-find_package(catkin REQUIRED COMPONENTS
-             cv_bridge roscpp rospy sensor_msgs std_msgs std_srvs nav_msgs geometry_msgs 
-             image_transport tf tf_conversions tf2_ros eigen_conversions laser_geometry pcl_conversions 
-             pcl_ros nodelet dynamic_reconfigure rosgraph_msgs
              genmsg stereo_msgs move_base_msgs image_geometry pluginlib 
 )
 
 # Optional components
-#find_package(costmap_2d)
+find_package(costmap_2d)
 find_package(octomap_msgs)
-#find_package(apriltag_ros)
-#find_package(rviz)
-#find_package(find_object_2d)
+find_package(apriltag_ros)
+find_package(rviz)
+find_package(find_object_2d)
 
 ## System dependencies are found with CMake's conventions
 # find_package(Boost REQUIRED COMPONENTS system)
@@ -163,25 +153,12 @@ IF(find_object_2d_FOUND)
    SET(optional_dependencies ${optional_dependencies} find_object_2d)
 ENDIF(find_object_2d_FOUND)
 
-#[[
-catkin_package(
-  INCLUDE_DIRS include
-  LIBRARIES rtabmap_ros
-  CATKIN_DEPENDS cv_bridge roscpp rospy sensor_msgs std_msgs std_srvs nav_msgs geometry_msgs visualization_msgs
-                 image_transport tf tf_conversions tf2_ros eigen_conversions laser_geometry pcl_conversions 
-                 pcl_ros nodelet dynamic_reconfigure message_filters class_loader rosgraph_msgs
-                 stereo_msgs move_base_msgs image_geometry ${optional_dependencies}
-  DEPENDS RTABMap OpenCV
-)
-]]
-
-
 catkin_package(
   INCLUDE_DIRS ${RTABMAP_ROS_PATH}/include
   LIBRARIES rtabmap_ros
-  CATKIN_DEPENDS cv_bridge roscpp rospy sensor_msgs std_msgs std_srvs nav_msgs geometry_msgs 
-                 image_transport tf tf_conversions tf2_ros eigen_conversions pcl_conversions 
-                 pcl_ros nodelet dynamic_reconfigure  rosgraph_msgs laser_geometry
+  CATKIN_DEPENDS cv_bridge roscpp rospy sensor_msgs std_msgs std_srvs nav_msgs geometry_msgs visualization_msgs
+                 image_transport tf tf_conversions tf2_ros eigen_conversions laser_geometry pcl_conversions 
+                 pcl_ros nodelet dynamic_reconfigure message_filters class_loader rosgraph_msgs 
                  stereo_msgs move_base_msgs image_geometry ${optional_dependencies} 
   DEPENDS OpenCV
 )
@@ -356,31 +333,30 @@ add_executable(rtabmap_imu_to_tf ${RTABMAP_ROS_PATH}/src/ImuToTFNode.cpp)
 target_link_libraries(rtabmap_imu_to_tf ${Libraries})
 set_target_properties(rtabmap_imu_to_tf PROPERTIES OUTPUT_NAME "imu_to_tf")
 
-#[[
 # If find_object_2d is found, add save objects example
 IF(find_object_2d_FOUND)
     MESSAGE(STATUS "WITH find_object_2d")
     include_directories(${find_object_2d_INCLUDE_DIRS})
-    add_executable(rtabmap_save_objects_example src/SaveObjectsExample.cpp)
+    add_executable(rtabmap_save_objects_example  ${RTABMAP_ROS_PATH}/src/SaveObjectsExample.cpp)
     target_link_libraries(rtabmap_save_objects_example ${Libraries} rtabmap_ros ${find_object_2d_LIBRARIES})
     set_target_properties(rtabmap_save_objects_example PROPERTIES OUTPUT_NAME "save_objects_example")
 ENDIF(find_object_2d_FOUND)
 
-add_executable(rtabmap_external_loop_detectionexample src/ExternalLoopDetectionExample.cpp)
+add_executable(rtabmap_external_loop_detectionexample  ${RTABMAP_ROS_PATH}/src/ExternalLoopDetectionExample.cpp)
 target_link_libraries(rtabmap_external_loop_detectionexample ${Libraries} rtabmap_ros)
 set_target_properties(rtabmap_external_loop_detectionexample PROPERTIES OUTPUT_NAME "external_loop_detection_example")
 
-add_executable(rtabmap_camera src/CameraNode.cpp)
+add_executable(rtabmap_camera  ${RTABMAP_ROS_PATH}/src/CameraNode.cpp)
 add_dependencies(rtabmap_camera ${${PROJECT_NAME}_EXPORTED_TARGETS})
 target_link_libraries(rtabmap_camera ${Libraries})
 set_target_properties(rtabmap_camera PROPERTIES OUTPUT_NAME "camera")
 
-add_executable(rtabmap_stereo_camera src/StereoCameraNode.cpp)
+add_executable(rtabmap_stereo_camera  ${RTABMAP_ROS_PATH}/src/StereoCameraNode.cpp)
 target_link_libraries(rtabmap_stereo_camera rtabmap_ros)
 set_target_properties(rtabmap_stereo_camera PROPERTIES OUTPUT_NAME "stereo_camera")
 
 IF(RTABMAP_GUI)
-    add_executable(rtabmapviz src/GuiNode.cpp src/GuiWrapper.cpp src/PreferencesDialogROS.cpp)
+    add_executable(rtabmapviz  ${RTABMAP_ROS_PATH}/src/GuiNode.cpp  ${RTABMAP_ROS_PATH}/src/GuiWrapper.cpp  ${RTABMAP_ROS_PATH}/src/PreferencesDialogROS.cpp)
     target_link_libraries(rtabmapviz rtabmap_sync ${QT_LIBRARIES})
     IF(Qt5_FOUND)
         QT5_USE_MODULES(rtabmapviz Widgets Core Gui)
@@ -388,27 +364,23 @@ IF(RTABMAP_GUI)
 ELSE()
     MESSAGE(WARNING "Found RTAB-Map built without its GUI library. Node rtabmapviz will not be built!")
 ENDIF()
-]]
 
-#[[
-add_executable(rtabmap_data_player src/DbPlayerNode.cpp)
+add_executable(rtabmap_data_player  ${RTABMAP_ROS_PATH}/src/DbPlayerNode.cpp)
 target_link_libraries(rtabmap_data_player rtabmap_ros)
 set_target_properties(rtabmap_data_player PROPERTIES OUTPUT_NAME "data_player")
 
-add_executable(rtabmap_odom_msg_to_tf src/OdomMsgToTFNode.cpp)
+add_executable(rtabmap_odom_msg_to_tf  ${RTABMAP_ROS_PATH}/src/OdomMsgToTFNode.cpp)
 target_link_libraries(rtabmap_odom_msg_to_tf rtabmap_ros)
 set_target_properties(rtabmap_odom_msg_to_tf PROPERTIES OUTPUT_NAME "odom_msg_to_tf")
 
-add_executable(rtabmap_pointcloud_to_depthimage src/PointCloudToDepthImageNode.cpp)
+add_executable(rtabmap_pointcloud_to_depthimage  ${RTABMAP_ROS_PATH}/src/PointCloudToDepthImageNode.cpp)
 target_link_libraries(rtabmap_pointcloud_to_depthimage ${Libraries})
 set_target_properties(rtabmap_pointcloud_to_depthimage PROPERTIES OUTPUT_NAME "pointcloud_to_depthimage")
 
-add_executable(rtabmap_point_cloud_assembler src/PointCloudAssemblerNode.cpp)
+add_executable(rtabmap_point_cloud_assembler  ${RTABMAP_ROS_PATH}/src/PointCloudAssemblerNode.cpp)
 target_link_libraries(rtabmap_point_cloud_assembler ${Libraries})
 set_target_properties(rtabmap_point_cloud_assembler PROPERTIES OUTPUT_NAME "point_cloud_assembler")
-]]
 
-#[[
 # If rviz is found, add plugins
 IF(rviz_FOUND)
 
@@ -432,31 +404,31 @@ IF(rviz_FOUND)
     IF(QT4_FOUND)
 	  IF(WIN32)
         qt4_wrap_cpp(MOC_FILES
-          src/rviz/MapCloudDisplay.h
-          src/rviz/MapGraphDisplay.h
-          src/rviz/InfoDisplay.h
+            ${RTABMAP_ROS_PATH}/src/rviz/MapCloudDisplay.h
+            ${RTABMAP_ROS_PATH}/src/rviz/MapGraphDisplay.h
+            ${RTABMAP_ROS_PATH}/src/rviz/InfoDisplay.h
         )
 	  ELSE()
 	    qt4_wrap_cpp(MOC_FILES
-          src/rviz/MapCloudDisplay.h
-          src/rviz/MapGraphDisplay.h
-          src/rviz/InfoDisplay.h
-          src/rviz/OrbitOrientedViewController.h
+         ${RTABMAP_ROS_PATH}/src/rviz/MapCloudDisplay.h
+         ${RTABMAP_ROS_PATH}/src/rviz/MapGraphDisplay.h
+         ${RTABMAP_ROS_PATH}/src/rviz/InfoDisplay.h
+         ${RTABMAP_ROS_PATH}/src/rviz/OrbitOrientedViewController.h
         )
 	  ENDIF()
     ELSE()
 	  IF(WIN32)
         qt5_wrap_cpp(MOC_FILES
-          src/rviz/MapCloudDisplay.h
-          src/rviz/MapGraphDisplay.h
-          src/rviz/InfoDisplay.h
+         ${RTABMAP_ROS_PATH}/src/rviz/MapCloudDisplay.h
+         ${RTABMAP_ROS_PATH}/src/rviz/MapGraphDisplay.h
+         ${RTABMAP_ROS_PATH}/src/rviz/InfoDisplay.h
         )
 	  ELSE()
 	    qt5_wrap_cpp(MOC_FILES
-          src/rviz/MapCloudDisplay.h
-          src/rviz/MapGraphDisplay.h
-          src/rviz/InfoDisplay.h
-          src/rviz/OrbitOrientedViewController.h
+         ${RTABMAP_ROS_PATH}/src/rviz/MapCloudDisplay.h
+         ${RTABMAP_ROS_PATH}/src/rviz/MapGraphDisplay.h
+         ${RTABMAP_ROS_PATH}/src/rviz/InfoDisplay.h
+         ${RTABMAP_ROS_PATH}/src/rviz/OrbitOrientedViewController.h
         )
 	  ENDIF()
     ENDIF()
@@ -464,25 +436,25 @@ IF(rviz_FOUND)
     # tf:message_filters, mixing boost and Qt signals
 	IF(WIN32)
       set_property(
-        SOURCE src/rviz/MapCloudDisplay.cpp src/rviz/MapGraphDisplay.cpp src/rviz/InfoDisplay.cpp
+        SOURCE  ${RTABMAP_ROS_PATH}/src/rviz/MapCloudDisplay.cpp  ${RTABMAP_ROS_PATH}/src/rviz/MapGraphDisplay.cpp  ${RTABMAP_ROS_PATH}/src/rviz/InfoDisplay.cpp
         PROPERTY COMPILE_DEFINITIONS QT_NO_KEYWORDS
       )
 	ELSE()
 	  set_property(
-        SOURCE src/rviz/MapCloudDisplay.cpp src/rviz/MapGraphDisplay.cpp src/rviz/InfoDisplay.cpp src/rviz/OrbitOrientedViewController.cpp
+        SOURCE  ${RTABMAP_ROS_PATH}/src/rviz/MapCloudDisplay.cpp ${RTABMAP_ROS_PATH}/src/rviz/MapGraphDisplay.cpp ${RTABMAP_ROS_PATH}/src/rviz/InfoDisplay.cpp ${RTABMAP_ROS_PATH}/src/rviz/OrbitOrientedViewController.cpp
         PROPERTY COMPILE_DEFINITIONS QT_NO_KEYWORDS
       )
 	ENDIF()
 	SET(SRC_FILES 
-	   src/rviz/MapCloudDisplay.cpp
-       src/rviz/MapGraphDisplay.cpp
-       src/rviz/InfoDisplay.cpp
-       ${MOC_FILES}
+      ${RTABMAP_ROS_PATH}/src/rviz/MapCloudDisplay.cpp
+      ${RTABMAP_ROS_PATH}/src/rviz/MapGraphDisplay.cpp
+      ${RTABMAP_ROS_PATH}/src/rviz/InfoDisplay.cpp
+      ${MOC_FILES}
 	)
 	IF(NOT WIN32)
 	  SET(SRC_FILES 
 	    ${SRC_FILES} 
-	    src/rviz/OrbitOrientedViewController.cpp
+       ${RTABMAP_ROS_PATH}/src/rviz/OrbitOrientedViewController.cpp
 	  )
 	ENDIF(NOT WIN32)
     add_library(rtabmap_rviz_plugins
@@ -498,9 +470,7 @@ IF(rviz_FOUND)
     add_dependencies(rtabmap_rviz_plugins ${${PROJECT_NAME}_EXPORTED_TARGETS})
 
 ENDIF(rviz_FOUND)
-]]
 
-#[[
 # If costmap_2d is found, add the plugins
 IF(costmap_2d_FOUND)
     MESSAGE(STATUS "WITH costmap_2d")
@@ -509,10 +479,10 @@ IF(costmap_2d_FOUND)
     ENDIF(${costmap_2d_VERSION_MAJOR} GREATER 1 OR ${costmap_2d_VERSION_MINOR} GREATER 15)
     include_directories(${costmap_2d_INCLUDE_DIRS})
     add_library(rtabmap_costmap_plugins
-       src/costmap_2d/static_layer.cpp
+      ${RTABMAP_ROS_PATH}/src/costmap_2d/static_layer.cpp
     )
     add_library(rtabmap_costmap_plugins2
-       src/costmap_2d/voxel_layer.cpp
+      ${RTABMAP_ROS_PATH}/src/costmap_2d/voxel_layer.cpp
     )
     target_link_libraries(rtabmap_costmap_plugins
       ${costmap_2d_LIBRARIES}
@@ -522,7 +492,6 @@ IF(costmap_2d_FOUND)
     )
 ENDIF(costmap_2d_FOUND)
 
-]]
 
 #############
 ## Install ##
@@ -551,13 +520,13 @@ install(TARGETS
    rtabmap_icp_odometry
    rtabmap_rgbdicp_odometry 
    rtabmap_stereo_odometry
-   #rtabmap_map_assembler
-   #rtabmap_map_optimizer
-   #rtabmap_data_player
-   #rtabmap_odom_msg_to_tf
-   #rtabmap_pointcloud_to_depthimage
-   #rtabmap_point_cloud_assembler
-   #rtabmap_camera
+   rtabmap_map_assembler
+   rtabmap_map_optimizer
+   rtabmap_data_player
+   rtabmap_odom_msg_to_tf
+   rtabmap_pointcloud_to_depthimage
+   rtabmap_point_cloud_assembler
+   rtabmap_camera
    rtabmap_rgbd_sync
    rtabmap_rgbd_relay
    ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
@@ -565,7 +534,7 @@ install(TARGETS
    RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 
-#[[
+
 IF(RTABMAP_GUI)
     install(TARGETS 
        rtabmapviz
@@ -574,7 +543,7 @@ IF(RTABMAP_GUI)
        RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
      )
 ENDIF(RTABMAP_GUI)
-]]
+
 
 ## Mark cpp header files for installation
 install(DIRECTORY ${RTABMAP_ROS_PATH}/include/${PROJECT_NAME}/
@@ -603,7 +572,7 @@ install(DIRECTORY
 
 ## install plugins/nodelets xml
 install(FILES
-   nodelet_plugins.xml
+   ${RTABMAP_ROS_PATH}/nodelet_plugins.xml
    DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
 )
 
@@ -615,12 +584,12 @@ IF(rviz_FOUND)
        RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
      )
     install(FILES
-       rviz_plugins.xml
-       DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+      ${RTABMAP_ROS_PATH}/rviz_plugins.xml
+      DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
     )
 ENDIF(rviz_FOUND)
 
-#[[
+
 IF(costmap_2d_FOUND)
     install(TARGETS 
        rtabmap_costmap_plugins
@@ -630,11 +599,11 @@ IF(costmap_2d_FOUND)
        RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
      )
     install(FILES
-       costmap_plugins.xml
+      ${RTABMAP_ROS_PATH}/costmap_plugins.xml
        DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
     )
 ENDIF(costmap_2d_FOUND)
-]]
+
 
 #############
 ## Testing ##
