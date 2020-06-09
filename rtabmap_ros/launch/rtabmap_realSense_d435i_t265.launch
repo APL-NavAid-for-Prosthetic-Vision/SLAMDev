@@ -3,7 +3,7 @@
     <arg name="initial_pose"        default="0 0 0 0 0 0"/>
 
     <arg name="stereo"           default="false"/>
-    <arg name="cam_namespace"    default="/d435i"/>
+    <arg name="cam_namespace"    default="/d400"/>
 
     <!-- sim time for convenience, if playing a rosbag set true -->
     <arg name="use_sim_time"            default="false"/>
@@ -21,7 +21,7 @@
         <arg name="stereo"                  value="$(arg stereo)"/>  <!-- Choose between depth and stereo, set both to false to do only scan -->  
         <arg name="visual_odometry"         value="false"/>
         <arg name="odom_topic"              value="/t265/odom/sample"/>   <!-- Odometry topic name -->  
-        <arg name="frame_id"                value="d435i_link"/>  <!-- fixed body base_link --> 
+        <arg name="frame_id"                value="t265_link"/>  <!-- fixed body base_link --> 
         <arg name="initial_pose"            value="$(arg initial_pose)"/>
 
         <!-- RGB-D related topics -->
