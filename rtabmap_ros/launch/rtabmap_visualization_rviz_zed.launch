@@ -1,10 +1,10 @@
 <launch>
     <arg name="stereo"           default="false"/>
-    <arg name="cam_namespace"    default="/d435i"/>
-    <arg name="approx_sync"  default="false"/>
-    <arg name="rgb_topic"            value="$(arg cam_namespace)/color/image_raw"/>
-    <arg name="camera_info_topic"    value="$(arg cam_namespace)/color/camera_info"/>
-    <arg name="depth_topic"          value="$(arg cam_namespace)/depth/image_rect_raw"/>
+    <arg name="cam_namespace"    default="/zedm/zed_node"/>
+    <arg name="approx_sync"  default="true"/>
+    <arg name="rgb_topic"            value="$(arg cam_namespace)/rgb/image_rect_color"/>
+    <arg name="camera_info_topic"    value="$(arg cam_namespace)/rgb/camera_info"/>
+    <arg name="depth_topic"          value="$(arg cam_namespace)/depth/depth_registered"/>
     <arg name="depth_camera_info_topic" value="$(arg cam_namespace)/depth/camera_info"/>
     <arg name="compressed"              default="false"/>         <!-- If you want to subscribe to compressed image topics -->
     <arg name="rgb_image_transport"     default="compressed"/>    <!-- Common types: compressed, theora (see "rosrun image_transport list_transports") -->
@@ -12,8 +12,7 @@
        
 
     <!-- Visualisation RVIZ -->
-    <node pkg="rviz" type="rviz" name="rviz" args="-d $(find rtabmap_ros)/launch/config/robot_mapping.rviz" output="screen"/>
-    <!--
+    <node pkg="rviz" type="rviz" name="rviz" args="-d $(find rtabmap_ros)/launch/config/robot_mapping_zed.rviz" output="screen"/>
     <node pkg="nodelet" type="nodelet" name="points_xyzrgb" args="standalone rtabmap_ros/point_cloud_xyzrgb">
         <remap from="rgb/image"       to="$(arg rgb_topic)"/>
         <remap from="depth/image"     to="$(arg depth_topic)"/>
@@ -25,6 +24,6 @@
         <param name="voxel_size"  type="double" value="0.01"/>
         <param name="approx_sync" type="bool"   value="$(arg approx_sync)"/>
     </node>
-    -->
+
 
 </launch>
