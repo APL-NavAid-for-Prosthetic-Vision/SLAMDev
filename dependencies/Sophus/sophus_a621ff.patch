@@ -1,0 +1,60 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 8b5ee88..8192f5a 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -56,20 +56,20 @@ set( Sophus_LIBRARIES ${Sophus_LIBRARIES} ${LIBS} )
+ INCLUDE_DIRECTORIES(${INCLUDE_DIRS})
+ ADD_LIBRARY(${PROJECT_NAME} SHARED ${SOURCES})
+ 
+-ADD_EXECUTABLE(test_so2 sophus/test_so2.cpp)
+-ADD_EXECUTABLE(test_se2 sophus/test_se2.cpp)
+-ADD_EXECUTABLE(test_so3 sophus/test_so3.cpp)
+-ADD_EXECUTABLE(test_scso3 sophus/test_scso3.cpp)
+-ADD_EXECUTABLE(test_se3 sophus/test_se3.cpp)
+-ADD_EXECUTABLE(test_sim3 sophus/test_sim3.cpp)
+-ENABLE_TESTING()
+-
+-ADD_TEST(test_so2 test_so2)
+-ADD_TEST(test_se2 test_se2)
+-ADD_TEST(test_so3 test_so3)
+-ADD_TEST(test_scso3 test_scso3)
+-ADD_TEST(test_se3 test_se3)
+-ADD_TEST(test_sim3 test_sim3)
++#ADD_EXECUTABLE(test_so2 sophus/test_so2.cpp)
++#ADD_EXECUTABLE(test_se2 sophus/test_se2.cpp)
++#ADD_EXECUTABLE(test_so3 sophus/test_so3.cpp)
++#ADD_EXECUTABLE(test_scso3 sophus/test_scso3.cpp)
++#ADD_EXECUTABLE(test_se3 sophus/test_se3.cpp)
++#ADD_EXECUTABLE(test_sim3 sophus/test_sim3.cpp)
++#ENABLE_TESTING()
++
++#ADD_TEST(test_so2 test_so2)
++#ADD_TEST(test_se2 test_se2)
++#ADD_TEST(test_so3 test_so3)
++#ADD_TEST(test_scso3 test_scso3)
++#ADD_TEST(test_se3 test_se3)
++#ADD_TEST(test_sim3 test_sim3)
+ 
+ ##############################################################################
+ # Get full library name
+@@ -84,4 +84,4 @@ CONFIGURE_FILE( ${CMAKE_CURRENT_SOURCE_DIR}/SophusConfig.cmake.in
+ export( PACKAGE Sophus )
+ 
+ INSTALL(DIRECTORY sophus DESTINATION ${CMAKE_INSTALL_PREFIX}/include FILES_MATCHING PATTERN "*.h" )
+-INSTALL(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_PREFIX}/lib )
+\ No newline at end of file
++INSTALL(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_PREFIX}/lib )
+diff --git a/sophus/so2.cpp b/sophus/so2.cpp
+index 44fc4a1..12b982d 100644
+--- a/sophus/so2.cpp
++++ b/sophus/so2.cpp
+@@ -29,8 +29,7 @@ namespace Sophus
+ 
+ SO2::SO2()
+ {
+-  unit_complex_.real() = 1.;
+-  unit_complex_.imag() = 0.;
++  unit_complex_	= std::complex<double>(1,0);
+ }
+ 
+ SO2
