@@ -1,4 +1,5 @@
 <launch>
+    <arg name="rtabmap_workingDirectory" default="~/APP_EXT/rtabmap_working_dir"/>
     <arg name="initial_pose"        default="0 0 0 0 0 0"/>
 
     <arg name="cam_namespace"    default="/d435"/>
@@ -29,13 +30,14 @@
     </include>
 
     <!-- IMU filter to provide orientation -->
+    <!--
     <node pkg="imu_filter_madgwick" type="imu_filter_node" name="imu_filter_node">
         <param name="use_mag"     type="bool"   value="false"/>
         <param name="publish_tf"  type="bool"   value="false"/>
         <param name="world_frame" type="string" value="map"/>
         <remap from="/imu/data_raw" to="/t265/imu"/>
-        <!-- <remap from="/imu/data" to="/rtabmap/imu"/> -->
     </node>
+    -->
 
     <!-- ********** RTABMAP LAUNCH ********** -->
     <include file="$(find rtabmap_ros)/launch/rtabmap.launch">
@@ -54,16 +56,17 @@
         <arg name="camera_info_topic"       value="$(arg cam_namespace)/color/camera_info"/>
         <arg name="depth_topic"             value="$(arg cam_namespace)/aligned_depth_to_color/image_raw"/>
         <arg name="depth_camera_info_topic" value="$(arg cam_namespace)/aligned_depth_to_color/camera_info"/>
-        <arg name="imu_topic"               value="/imu/data"/>
+        <!-- <arg name="imu_topic"               value="/imu/data"/> -->
 
         <!--mapping related parameters -->
+        <arg name="rtabmap_workingDirectory" value="$(arg rtabmap_workingDirectory)"/>
         <arg name="publish_tf_odom"         default="false"/>
         <arg name="publish_tf_map"          default="true"/>
         <arg name="raytracing"              default="false"/>
         <arg name="time_threshold"          default="70"/>  <!-- If the map takes longer than this threshold in milliseconds to update then it is moved to long term storage (does not impact octomap) -->
-        <arg name="memory_threshold"        default="1000"/> <!--  "Rtabmap/TimeThr" : number of nodes in octomap before moved to long-term storage-->
+        <arg name="memory_threshold"        default="2000"/> <!--  "Rtabmap/TimeThr" : number of nodes in octomap before moved to long-term storage-->
         <arg name="map_resolution"          default="0.05"/>  <!-- "Grid/CellSize": resolution in m of grid/octomap-->
-        <arg name="max_nodes"               default="2500"/> <!-- "GridGlobal/MaxNodes:" : maximum number of nodes in octomap-->
+        <arg name="max_nodes"               default="3500"/> <!-- "GridGlobal/MaxNodes:" : maximum number of nodes in octomap-->
         <arg name="queue_size"              default="30"/>
         <arg name="rtabmap_detectionRate"   default="15"/>   <!-- "Rtabmap/DetectionRate" : [Detection rate (Hz). RTAB-Map will filter input images to satisfy this rate.] --> 
 
