@@ -28,6 +28,7 @@ function depend() {
 }
 
 function build() {
+depend
 mkdir -p ${TEMP}
 pushd ${TEMP}
 ##

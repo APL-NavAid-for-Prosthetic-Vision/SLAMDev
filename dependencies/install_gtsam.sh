@@ -27,7 +27,8 @@ function depend() {
     sudo apt -y install libboost-all-dev 
 }
 
-function build() {   
+function build() { 
+depend	
 mkdir -p ${TEMP}
 pushd ${TEMP}
 ##

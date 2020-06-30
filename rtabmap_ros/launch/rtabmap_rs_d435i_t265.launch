@@ -1,5 +1,6 @@
 <launch>
     <arg name="rtabmap_workingDirectory" default="~/APP_EXT/rtabmap_working_dir"/>
+    <arg name="database_path"           default="~/APP_EXT/rtabmap_working_dir/rtabmap.db"/>
     <arg name="initial_pose"        default="0 0 0 0 0 0"/>
 
     <arg name="cam_namespace"    default="/d435"/>
@@ -29,7 +30,7 @@
             <arg name="initial_reset"                   value="$(arg initial_reset)"/>
     </include>
 
-    <!-- IMU filter to provide orientation -->
+    <!-- IMU filter to provide orientation --> <!-- using IMU orientation from odometry : Mem\UseOdomGravity = true -->>
     <!--
     <node pkg="imu_filter_madgwick" type="imu_filter_node" name="imu_filter_node">
         <param name="use_mag"     type="bool"   value="false"/>
@@ -56,10 +57,10 @@
         <arg name="camera_info_topic"       value="$(arg cam_namespace)/color/camera_info"/>
         <arg name="depth_topic"             value="$(arg cam_namespace)/aligned_depth_to_color/image_raw"/>
         <arg name="depth_camera_info_topic" value="$(arg cam_namespace)/aligned_depth_to_color/camera_info"/>
-        <!-- <arg name="imu_topic"               value="/imu/data"/> -->
 
         <!--mapping related parameters -->
         <arg name="rtabmap_workingDirectory" value="$(arg rtabmap_workingDirectory)"/>
+        <arg name="database_path"            value="$(arg database_path)"/>
         <arg name="publish_tf_odom"         default="false"/>
         <arg name="publish_tf_map"          default="true"/>
         <arg name="raytracing"              default="false"/>
