@@ -64,12 +64,12 @@
         <arg name="publish_tf_odom"         default="false"/>
         <arg name="publish_tf_map"          default="true"/>
         <arg name="raytracing"              default="false"/>
-        <arg name="time_threshold"          default="70"/>  <!-- If the map takes longer than this threshold in milliseconds to update then it is moved to long term storage (does not impact octomap) -->
-        <arg name="memory_threshold"        default="2000"/> <!--  "Rtabmap/TimeThr" : number of nodes in octomap before moved to long-term storage-->
+        <arg name="time_threshold"          default="50"/>  <!-- "Rtabmap/TimeThr" : If the map takes longer than this threshold in milliseconds to update then it is moved to long term storage (does not impact octomap) -->
+        <arg name="memory_threshold"        default="2000"/> <!--  "Rtabmap/MemoryThr" : number of nodes in octomap before moved to long-term storage-->
         <arg name="map_resolution"          default="0.05"/>  <!-- "Grid/CellSize": resolution in m of grid/octomap-->
         <arg name="max_nodes"               default="3500"/> <!-- "GridGlobal/MaxNodes:" : maximum number of nodes in octomap-->
         <arg name="queue_size"              default="30"/>
-        <arg name="rtabmap_detectionRate"   default="15"/>   <!-- "Rtabmap/DetectionRate" : [Detection rate (Hz). RTAB-Map will filter input images to satisfy this rate.] --> 
+        <arg name="rtabmap_detectionRate"   default="30"/>   <!-- "Rtabmap/DetectionRate" : [Detection rate (Hz). RTAB-Map will filter input images to satisfy this rate.] --> 
 
     </include>
 

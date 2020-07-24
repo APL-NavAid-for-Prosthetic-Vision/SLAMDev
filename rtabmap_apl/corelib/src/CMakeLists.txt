@@ -119,6 +119,8 @@ SET(SRC_FILES
     ${CORELIBS_SRC_FILES}/clams/slam_calibrator.cpp
     
     ${CORELIBS_SRC_FILES}/opencv/ORBextractor.cc
+	${CORELIBS_SRC_FILES}/opencv/solvepnp.cpp
+	${CORELIBS_SRC_FILES}/opencv/five-point.cpp
 )
 
 IF(OpenCV_VERSION_MAJOR EQUAL 2)
@@ -127,10 +129,6 @@ SET(SRC_FILES
     ${CORELIBS_SRC_FILES}/opencv/Orb.cpp
 )
 ENDIF(OpenCV_VERSION_MAJOR EQUAL 2)
-SET(SRC_FILES
-    ${SRC_FILES}
-    ${CORELIBS_SRC_FILES}/opencv/solvepnp.cpp
-)
 
 # to get includes in visual studio
 IF(MSVC)
@@ -216,11 +214,11 @@ IF(Python3_FOUND)
 	)
 	SET(SRC_FILES
 		${SRC_FILES}
-		${CORELIBS_SRC_FILES}/superglue_pytorch/SuperGlue.cpp
+		${CORELIBS_SRC_FILES}/pymatcher/PyMatcher.cpp
 	)
 	 SET(INCLUDE_DIRS
 	    ${TORCH_INCLUDE_DIRS}
-	    ${CORELIBS_SRC_FILES}/superglue_pytorch
+	    ${CORELIBS_SRC_FILES}/pymatcher
 		${INCLUDE_DIRS}
 	)
 ENDIF(Python3_FOUND)
