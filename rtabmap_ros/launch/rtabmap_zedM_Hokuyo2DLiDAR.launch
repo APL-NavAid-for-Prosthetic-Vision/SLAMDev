@@ -1,5 +1,6 @@
 <launch>
     <arg name="rtabmap_workingDirectory" default="~/temp/rtabmap_working_dir"/>
+    <arg name="database_path"            default="~/temp/rtabmap_working_dir/rtabmap.db"/>
     <arg name="initial_pose"      default="0 0 0 0 0 0"/>
 
     <arg name="subscribe_scan"   default="true"/>
@@ -33,17 +34,18 @@
         <arg name="camera_info_topic"        value="$(arg cam_namespace)/rgb/camera_info"/>
         <arg name="depth_topic"              value="$(arg cam_namespace)/depth/depth_registered"/>
         <arg name="depth_camera_info_topic"  value="$(arg cam_namespace)/depth/camera_info"/>
-        <!-- <arg name="imu_topic"                value="/zedm/zed_node/imu/data"/> -->
+        <!-- <arg name="imu_topic"                value="/zedm/zed_node/imu/data"/> --> <!-- not needed; odom from zed provides orientation; set from config-->
 
         <!--mapping related parameters -->
         <arg name="rtabmap_workingDirectory" value="$(arg rtabmap_workingDirectory)"/>
+        <arg name="database_path"            value="$(arg database_path)"/>
         <arg name="publish_tf_odom"         default="false"/>
         <arg name="publish_tf_map"          default="true"/>
         <arg name="raytracing"              default="true"/>
         <arg name="time_threshold"          default="70"/>  <!-- If the map takes longer than this threshold in milliseconds to update then it is moved to long term storage (does not impact octomap) -->
-        <arg name="memory_threshold"        default="1000"/> <!--  "Rtabmap/TimeThr" : number of nodes in octomap before moved to long-term storage-->
+        <arg name="memory_threshold"        default="2000"/> <!--  "Rtabmap/TimeThr" : number of nodes in octomap before moved to long-term storage-->
         <arg name="map_resolution"          default="0.05"/>  <!-- "Grid/CellSize": resolution in m of grid/octomap-->
-        <arg name="max_nodes"               default="2500"/> <!-- "GridGlobal/MaxNodes:" : maximum number of nodes in octomap-->
+        <arg name="max_nodes"               default="3000"/> <!-- "GridGlobal/MaxNodes:" : maximum number of nodes in octomap-->
         <arg name="queue_size"              default="30"/>
         <arg name="rtabmap_detectionRate"   default="15"/>   <!-- "Rtabmap/DetectionRate" : [Detection rate (Hz). RTAB-Map will filter input images to satisfy this rate.] -->
     
