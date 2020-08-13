@@ -219,7 +219,8 @@ SET(rtabmap_plugins_lib_src
    ${RTABMAP_ROS_PATH}/src/nodelets/icp_odometry.cpp
    ${RTABMAP_ROS_PATH}/src/nodelets/data_throttle.cpp
    ${RTABMAP_ROS_PATH}/src/nodelets/stereo_throttle.cpp
-   ${RTABMAP_ROS_PATH}/src/nodelets/data_odom_sync.cpp
+   src/nodelets/data_odom_sync.cpp
+   #${RTABMAP_ROS_PATH}/src/nodelets/data_odom_sync.cpp
    ${RTABMAP_ROS_PATH}/src/nodelets/point_cloud_xyzrgb.cpp 
    ${RTABMAP_ROS_PATH}/src/nodelets/point_cloud_xyz.cpp
    ${RTABMAP_ROS_PATH}/src/nodelets/disparity_to_depth.cpp 
