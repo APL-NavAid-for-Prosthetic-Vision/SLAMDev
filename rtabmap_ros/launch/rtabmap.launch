@@ -317,7 +317,8 @@
       <param name="fixed_frame_id"  type="string" value="$(arg scan_cloud_assembling_fixed_frame)"/>
       <param name="voxel_size"      type="double" value="$(arg scan_cloud_assembling_voxel_size)"/>
     </node>
-  <param name="initial_pose"                type="string" value="$(arg initial_pose)"/>  <!-- APL added -->
+    
+    <param name="initial_pose"                type="string" value="$(arg initial_pose)"/>  <!-- APL added -->
     <!-- Visual SLAM (robot side) -->
     <!-- args: "delete_db_on_start" and "udebug" -->
     <node name="rtabmap" pkg="rtabmap_ros" type="rtabmap" output="$(arg output)" args="$(arg rtabmap_args)" launch-prefix="$(arg launch_prefix)">
