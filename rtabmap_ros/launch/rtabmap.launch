@@ -122,6 +122,7 @@
   <arg name="rtabmap_workingDirectory" default="~/.ros"/>
   <arg name="subscribeOdomInfo"        default="false"/>
   <arg name="odom_info_topic"          default="/odom_info" />
+  <arg name="tf_delay"                 default="0.033" />
 
   <!-- These arguments should not be modified directly, see referred topics without "_relay" suffix above -->
   <!--
@@ -394,7 +395,8 @@
       <!--next three needed to get an octomap out-->
       <param name="RGBD/CreateOccupancyGrid"  type="string" value="true"/> <!--params to get rtab to output octomap-->
       <param name="Grid/FromDepth"            type="string" value="true"/> <!-- Create 3D occupancy grid from laser scan -->
-      <param name="Grid/3D"                   type="string" value="true"/> 
+      <param name="Grid/3D"                   type="string" value="true"/>
+      <param name="tf_delay"                  type="double" value="$(arg tf_delay)"/>  
 
     </node>
   

@@ -1,5 +1,5 @@
 
-
+ADD_SUBDIRECTORY( Reprocess )
 #ADD_SUBDIRECTORY( DetectMoreLoopClosures )
 ADD_SUBDIRECTORY( Export )
 #ADD_SUBDIRECTORY( Report )

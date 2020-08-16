@@ -74,5 +74,20 @@ You might see the following issues.
 sudo ln -s /usr/bin/vtk6 /usr/bin/vtk
 
 
+## Documentation of usage 
 
+### Tools 
+
+https://github.com/introlab/rtabmap/wiki/Multi-Session-Mapping-with-RTAB-Map-Tango#processing-the-databases-without-gui
+
+1) Reprocess
+```console
+  ~$ rtabmap-reprocess --Optimizer/GravitySigma 0.3 --Mem/UseOdomGravity true "chalet1.db;chalet2.db;chalet3.db;chalet4.db" merged.db
+```
+
+if you want to reduce the size of the merged.db (the reference states to remove mirrors from database):
+
+```console
+  ~$ rtabmap-reprocess --Optimizer/GravitySigma 0.3 --Mem/UseOdomGravity true  --Mem/ReduceGraph true "chalet1.db;chalet2.db;chalet3.db;chalet4.db" reduced_merged.db
+```
 
