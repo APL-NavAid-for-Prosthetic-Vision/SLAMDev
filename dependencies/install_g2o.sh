@@ -15,7 +15,7 @@ TEMP=${ROOT_BASE}/../../../temp
 GIT_REPO_G2O='https://github.com/RainerKuemmerle/g2o.git'
 REPO_NAME='g2o'
 CMAKE_INSTALL_PREFIX="/usr/local"
-CMAKE_ARG="-DBUILD_WITH_MARCH_NATIVE=ON \
+CMAKE_ARG="-DBUILD_WITH_MARCH_NATIVE=OFF \
                 -DG2O_BUILD_APPS=OFF  \
                 -DG2O_BUILD_EXAMPLES=OFF \
                 -DG2O_USE_OPENGL=OFF \
