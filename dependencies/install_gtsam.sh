@@ -15,16 +15,19 @@ TEMP=${ROOT_BASE}/../../../temp
 GIT_REPO="https://github.com/borglab/gtsam.git"
 REPO_VERSION="4.0.2"
 REPO_NAME="gtsam"
-#CMAKE_INSTALL_PREFIX="/usr/local"
-CMAKE_ARG="-DGTSAM_BUILD_WRAP=OFF \
-            -DGTSAM_WITH_TBB=OFF \
-            -DGTSAM_USE_SYSTEM_EIGEN=ON \
-            -DGTSAM_TYPEDEF_POINTS_TO_VECTORS=ON"
+CMAKE_INSTALL_PREFIX="/usr/local"
+CMAKE_ARG="-DGTSAM_USE_SYSTEM_EIGEN=ON \
+           -DGTSAM_BUILD_UNSTABLE=OFF \
+           -DGTSAM_BUILD_WITH_MARCH_NATIVE=ON \
+           -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF \
+           -DGTSAM_BUILD_TESTS=OFF \
+           -DCMAKE_BUILD_TYPE=Release \
+           -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}"
 J="-j7"
 
 function depend() {
     # Required packages
-    sudo apt -y install libboost-all-dev 
+    sudo apt -y install libboost-all-dev libtbb-dev
 }
 
 function build() { 

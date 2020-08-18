@@ -165,9 +165,9 @@ Visualization Manager:
       Value: true
     - Class: octomap_rviz_plugin/ColorOccupancyGrid
       Enabled: false
-      Max. Height Display: 3.4028234663852886e+38
+      Max. Height Display: 1
       Max. Octree Depth: 16
-      Min. Height Display: -3.4028234663852886e+38
+      Min. Height Display: -2
       Name: octomapBin_assembly
       Octomap Topic: /rtabmap/map_assembler/octomap_binary
       Queue Size: 5
@@ -199,25 +199,25 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 0.581089437007904
+      Distance: 6.585380554199219
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
         Swap Stereo Eyes: false
         Value: false
       Focal Point:
-        X: -0.1338636428117752
-        Y: 0.01829904317855835
-        Z: 0.22102949023246765
+        X: 0.6826602816581726
+        Y: -2.91839861869812
+        Z: -2.5730509757995605
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.48979759216308594
+      Pitch: 0.7597962617874146
       Target Frame: map
       Value: Orbit (rviz)
-      Yaw: 3.046002149581909
+      Yaw: 1.7060004472732544
     Saved: ~
 Window Geometry:
   Camera:
@@ -240,4 +240,4 @@ Window Geometry:
     collapsed: true
   Width: 1657
   X: 207
-  Y: 107
+  Y: 77
