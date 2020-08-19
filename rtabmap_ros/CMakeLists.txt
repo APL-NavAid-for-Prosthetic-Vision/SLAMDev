@@ -35,7 +35,7 @@ find_package(find_object_2d)
 # find_package(Boost REQUIRED COMPONENTS system)
 find_package(rtabmap_apl 0.20.0 REQUIRED)
 
-find_package(OpenCV REQUIRED)
+find_package(OpenCV 3.4.10 REQUIRED)
 
 FIND_PACKAGE(PCL 1.7 REQUIRED QUIET COMPONENTS common io kdtree search surface filters registration sample_consensus segmentation )
 add_definitions(${PCL_DEFINITIONS})  #To include -march=native if set
