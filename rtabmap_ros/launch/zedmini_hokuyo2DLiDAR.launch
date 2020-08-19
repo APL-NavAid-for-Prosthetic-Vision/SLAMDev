@@ -24,6 +24,9 @@
         <arg name="odom_topic"               value="$(arg cam_namespace)/odom"/>   <!-- Odometry topic name -->  
         <arg name="frame_id"                 value="base_link"/>  <!-- fixed body base_link --> 
         <arg name="initial_pose"             value="$(arg initial_pose)"/>
+        <!-- <arg name="data_odom_sync"          value="true" /> -->
+        <!-- <arg name="approx_rgbd_sync"        value="false" /> -->
+        <!-- <arg name="subscribeOdomInfo"       value="true"/> -->
 
         <!-- Lidar related parameters -->
         <arg name="subscribe_scan"           value="$(arg subscribe_scan)"/>
@@ -34,7 +37,7 @@
         <arg name="camera_info_topic"        value="$(arg cam_namespace)/rgb/camera_info"/>
         <arg name="depth_topic"              value="$(arg cam_namespace)/depth/depth_registered"/>
         <arg name="depth_camera_info_topic"  value="$(arg cam_namespace)/depth/camera_info"/>
-        <!-- <arg name="imu_topic"                value="/zedm/zed_node/imu/data"/> --> <!-- not needed; odom from zed provides orientation; set from config-->
+        <arg name="queue_size_sync"         value="30" />
 
         <!--mapping related parameters -->
         <arg name="rtabmap_workingDirectory" value="$(arg rtabmap_workingDirectory)"/>
@@ -42,13 +45,13 @@
         <arg name="publish_tf_odom"         default="false"/>
         <arg name="publish_tf_map"          default="true"/>
         <arg name="raytracing"              default="true"/>
-        <arg name="time_threshold"          default="70"/>  <!-- If the map takes longer than this threshold in milliseconds to update then it is moved to long term storage (does not impact octomap) -->
-        <arg name="memory_threshold"        default="2000"/> <!--  "Rtabmap/TimeThr" : number of nodes in octomap before moved to long-term storage-->
+        <arg name="time_threshold"          default="700"/>  <!-- If the map takes longer than this threshold in milliseconds to update then it is moved to long term storage (does not impact octomap) -->
+        <arg name="memory_threshold"        default="1500"/> <!--  "Rtabmap/TimeThr" : number of nodes in octomap before moved to long-term storage-->
         <arg name="map_resolution"          default="0.05"/>  <!-- "Grid/CellSize": resolution in m of grid/octomap-->
-        <arg name="max_nodes"               default="3000"/> <!-- "GridGlobal/MaxNodes:" : maximum number of nodes in octomap-->
+        <arg name="max_nodes"               default="2000"/> <!-- "GridGlobal/MaxNodes:" : maximum number of nodes in octomap-->
         <arg name="queue_size"              default="30"/>
-        <arg name="rtabmap_detectionRate"   default="15"/>   <!-- "Rtabmap/DetectionRate" : [Detection rate (Hz). RTAB-Map will filter input images to satisfy this rate.] -->
-    
+        <arg name="rtabmap_detectionRate"   default="1"/>   <!-- "Rtabmap/DetectionRate" : [Detection rate (Hz). RTAB-Map will filter input images to satisfy this rate.] -->
+        <arg name="tf_delay"                default="0.033" />  <!-- (~30 Hz) in order to keep up with the odometry time update-->
     </include>
 
 </launch>
