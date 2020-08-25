@@ -1,6 +1,6 @@
 <launch>
-    <arg name="rtabmap_workingDirectory" default="~/APP_EXT/rtabmap_working_dir"/>
-    <arg name="database_path"           default="~/APP_EXT/rtabmap_working_dir/rtabmap.db"/>
+    <arg name="rtabmap_workingDirectory" default="~/temp/rtabmap_working_dir"/>
+    <arg name="database_path"           default="~/temp/rtabmap_working_dir/rtabmap.db"/>
     <arg name="initial_pose"        default="0 0 0 0 0 0"/>
 
     <arg name="cam_namespace"    default="/d435"/>
@@ -42,9 +42,7 @@
         <arg name="odom_info_topic"         value="/data_odom_sync/odom_info" />
         <arg name="frame_id"                value="$(arg camera1)_link"/>  <!-- fixed body base_link -->
         <arg name="initial_pose"            value="$(arg initial_pose)"/>
-        <!-- <arg name="rgbd_sync"               default="false"/> -->
         <arg name="data_odom_sync"          value="true" />
-        <arg name="approx_rgbd_sync"        value="false" />
         <arg name="subscribeOdomInfo"       value="true"/>
 
         <!-- RGB-D related topics -->
