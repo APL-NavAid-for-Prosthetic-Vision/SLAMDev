@@ -123,6 +123,10 @@
   <arg name="subscribeOdomInfo"        default="false"/>
   <arg name="odom_info_topic"          default="/odom_info" />
   <arg name="tf_delay"                 default="0.033" />
+  <arg name="grid_rangeMax"            default="8.0"/>
+  <arg name="mem_STMSize"              default="10"/>
+
+  
 
   <!-- These arguments should not be modified directly, see referred topics without "_relay" suffix above -->
   <!--
@@ -319,7 +323,6 @@
       <param name="voxel_size"      type="double" value="$(arg scan_cloud_assembling_voxel_size)"/>
     </node>
     
-    <param name="initial_pose"                type="string" value="$(arg initial_pose)"/>  <!-- APL added -->
     <!-- Visual SLAM (robot side) -->
     <!-- args: "delete_db_on_start" and "udebug" -->
     <node name="rtabmap" pkg="rtabmap_ros" type="rtabmap" output="$(arg output)" args="$(arg rtabmap_args)" launch-prefix="$(arg launch_prefix)">
@@ -382,21 +385,57 @@
       <param unless="$(arg localization)" name="Mem/IncrementalMemory" type="string" value="true"/>
       <param name="Mem/InitWMWithAllNodes" type="string" value="$(arg localization)"/>
      
-      <!-- APL added parameters -->
-      <!--Param: Mem/ReduceGraph = "false"  [Reduce graph. Merge nodes when loop closures are added (ignoring those with user data set).]-->
-      <param name="Grid/CellSize"        type="string" value="$(arg map_resolution)"/> <!--Param: Grid/CellSize = "0.1"   [Resolution of the occupancy grid.]-->
-      <param name="Grid/RayTracing"      type="string" value="$(arg raytracing)"/>
-      <param name="Rtabmap/TimeThr"      type="string" value="$(arg time_threshold)"/>
-      <param name="Rtabmap/MemoryThr"    type="string" value="$(arg memory_threshold)"/> 
-      <param name="GridGlobal/MaxNodes"  type="string" value="$(arg max_nodes)"/>
-      <param name="Rtabmap/DetectionRate"  type="string" value="$(arg rtabmap_detectionRate)"/>
+      <!-- APL: added Rtabmap parameters --> 
+      <!--  <param name="" type="" value="" /> -->   
+      <param name="Rtabmap/TimeThr"           type="double" value="$(arg time_threshold)"/>
+      <param name="Rtabmap/MemoryThr"         type="double" value="$(arg memory_threshold)"/> 
+      <param name="Rtabmap/DetectionRate"     type="int" value="$(arg rtabmap_detectionRate)"/>
       <param name="Rtabmap/WorkingDirectory"  type="string" value="$(arg rtabmap_workingDirectory)"/>
-  
-      <!--next three needed to get an octomap out-->
-      <param name="RGBD/CreateOccupancyGrid"  type="string" value="true"/> <!--params to get rtab to output octomap-->
-      <param name="Grid/FromDepth"            type="string" value="true"/> <!-- Create 3D occupancy grid from laser scan -->
-      <param name="Grid/3D"                   type="string" value="true"/>
+      <param name="Rtabmap/LoopGPS"           type="bool" value="false" />
+        
+      <param name="Bayes/FullPredictionUpdate" type="bool"   value="true" />
+      <param name="Bayes/VirtualPlacePriorThr" type="double" value="0.75" />
+
+      <param name="Mem/UseOdomGravity"      type="bool" value="true"/>
+      <param name="Mem/STMSize"             type="int"  value="$(arg mem_STMSize)" />
+        
+      <param name="RGBD/CreateOccupancyGrid"      type="bool"   value="true"/> <!--params to get rtab to output octomap-->
+      <param name="RGBD/AngularUpdate"            type="double" value="0.01" />
+      <param name="RGBD/LinearUpdate"             type="double" value="0.01" />
+      <param name="RGBD/LocalBundleOnLoopClosure" type="bool"   value="true" />
+      <param name="RGBD/ProximityOdomGuess"       type="bool"   value="true" />
+      <param name="RGBD/SavedLocalizationIgnored" type="bool"   value="true" />
+
+      <param name="Vis/FeatureType"     type="int" value="8" />
+      <param name="Vis/MaxDepth"        type="int" value="8" />
+      <param name="Vis/MinInliers"      type="int" value="25" />
+      <param name="Vis/CorGuessWinSize" type="int" value="30" />
+      <param name="Vis/MaxFeatures"     type="int" value="1000" />
+      
+      <param name="GridGlobal/MaxNodes"       type="int" value="$(arg max_nodes)"/>
+
+      <param name="Grid/FromDepth"                  type="bool"   value="true"/> <!-- Create 3D occupancy grid from laser scan -->
+      <param name="Grid/3D"                         type="bool"   value="true"/>
+      <param name="Grid/CellSize"                   type="double" value="$(arg map_resolution)"/> <!--Param: Grid/CellSize = "0.1"   [Resolution of the occupancy grid.]-->
+      <param name="Grid/RayTracing"                 type="bool"   value="$(arg raytracing)"/>
+      <param name="Grid/RangeMax"                   type="double" value="$(arg grid_rangeMax)" />
+      <param name="Grid/NoiseFilteringMinNeighbors" type="int"    value="2" />
+      <param name="Grid/NoiseFilteringRadius"       type="double" value="0.05" />
+     
+      <param name="Kp/DetectorStrategy" type="int" value="8" />
+      <param name="Kp/MaxDepth"         type="int" value="8" />
+      <param name="Kp/MaxFeatures"      type="int" value="500" />
+
+      <param name="ORB/Gpu"             type="bool" value="true" />
+
+      <param name="Optimizer/GravitySigma" type="double" value="0.3" />
+      
+      <param name="GTSAM/Optimizer"    type="int" value="0" />
+      
+      <!-- APL: added Rtabmap ros configuration parameters -->   
       <param name="tf_delay"                  type="double" value="$(arg tf_delay)"/>  
+      <param name="initial_pose"              type="string" value="$(arg initial_pose)"/>  
+
 
     </node>
   
