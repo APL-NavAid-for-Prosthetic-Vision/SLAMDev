@@ -112,20 +112,22 @@
   
 
   <!-- APL added parameters -->
-  <arg name="raytracing"               default="false" />
-  <arg name="initial_pose"             default="0 0 0 0 0 0"/>         <!-- x y z roll pitch yaw -->
-  <arg name="time_threshold"           default="0"/>
-  <arg name="memory_threshold"         default="0"/>
-  <arg name="map_resolution"           default="0.05"/>
-  <arg name="max_nodes"                default="1000"/> <!--maximum number of nodes in octomap-->
-  <arg name="rtabmap_detectionRate"    default="1"/>
-  <arg name="rtabmap_workingDirectory" default="~/.ros"/>
-  <arg name="subscribeOdomInfo"        default="false"/>
-  <arg name="odom_info_topic"          default="/odom_info" />
-  <arg name="tf_delay"                 default="0.033" />
-  <arg name="grid_rangeMax"            default="8.0"/>
-  <arg name="mem_STMSize"              default="10"/>
-
+  <arg name="raytracing"                   default="false" />
+  <arg name="initial_pose"                 default="0 0 0 0 0 0"/>         <!-- x y z roll pitch yaw -->
+  <arg name="time_threshold"               default="0"/>
+  <arg name="memory_threshold"             default="0"/>
+  <arg name="map_resolution"               default="0.05"/>
+  <arg name="max_nodes"                    default="1000"/> <!--maximum number of nodes in octomap-->
+  <arg name="rtabmap_detectionRate"        default="1"/>
+  <arg name="rtabmap_workingDirectory"     default="~/.ros"/>
+  <arg name="odom_info_topic"              default="/odom_info" />
+  <arg name="tf_delay"                     default="0.033" />
+  <arg name="grid_rangeMax"                default="8.0"/>
+  <arg name="mem_STMSize"                  default="10"/>
+  <arg name="bayes_fullPredictionUpdate"   default="false"/>
+  <arg name="bayes_virtualPlacePriorThr"   default="0.75"/>
+  <arg name="subscribe_odom_info"          default="$(arg visual_odometry)"/>
+  
   
 
   <!-- These arguments should not be modified directly, see referred topics without "_relay" suffix above -->
@@ -191,7 +193,7 @@
         <remap from="rgb/camera_info_out" to="$(arg camera_info_topic_relay)"/>
         <remap from="odom_out"            to="$(arg odom_topic_relay)"/>
         <remap from="odomInfo_out"        to="$(arg odom_info_topic_relay)"/>
-        <param name="queue_size"      type="int"    value="$(arg queue_size_sync)"/>
+        <param name="queue_size"      type="int"   value="$(arg queue_size_sync)"/>
       </node>
       </group>
     </group>
@@ -331,12 +333,12 @@
       <param name="subscribe_rgb"        type="bool"   value="$(arg depth)"/>
       <param name="subscribe_rgbd"       type="bool"   value="$(arg subscribe_rgbd)"/>
       <param name="subscribe_stereo"     type="bool"   value="$(arg stereo)"/>
-      <param name="subscribeOdomInfo"    type="bool"   value="$(arg subscribeOdomInfo)" />
       <param name="subscribe_scan"       type="bool"   value="$(arg subscribe_scan)"/>
       <param name="subscribe_scan_cloud" type="bool"   value="$(arg subscribe_scan_cloud)"/>
       <param name="subscribe_scan_descriptor" type="bool" value="$(arg subscribe_scan_descriptor)"/>
       <param name="subscribe_user_data"  type="bool"   value="$(arg subscribe_user_data)"/>
-      <param if="$(arg visual_odometry)" name="subscribe_odom_info" type="bool" value="true"/>
+      <!-- <param if="$(arg visual_odometry)" name="subscribe_odom_info" type="bool" value="true"/> -->
+      <param name="subscribe_odom_info"  type="bool" value="$(arg subscribe_odom_info)"/>
       <param if="$(arg icp_odometry)"    name="subscribe_odom_info" type="bool" value="true"/>
       <param name="frame_id"             type="string" value="$(arg frame_id)"/>
       <param name="map_frame_id"         type="string" value="$(arg map_frame_id)"/>
@@ -387,50 +389,57 @@
      
       <!-- APL: added Rtabmap parameters --> 
       <!--  <param name="" type="" value="" /> -->   
-      <param name="Rtabmap/TimeThr"           type="double" value="$(arg time_threshold)"/>
-      <param name="Rtabmap/MemoryThr"         type="double" value="$(arg memory_threshold)"/> 
-      <param name="Rtabmap/DetectionRate"     type="int" value="$(arg rtabmap_detectionRate)"/>
+      <param name="Rtabmap/TimeThr"           type="string" value="$(arg time_threshold)"/>
+      <param name="Rtabmap/MemoryThr"         type="string" value="$(arg memory_threshold)"/> 
+      <param name="Rtabmap/DetectionRate"     type="string" value="$(arg rtabmap_detectionRate)"/>
       <param name="Rtabmap/WorkingDirectory"  type="string" value="$(arg rtabmap_workingDirectory)"/>
-      <param name="Rtabmap/LoopGPS"           type="bool" value="false" />
+      <param name="Rtabmap/LoopGPS"           type="string" value="false" />
         
-      <param name="Bayes/FullPredictionUpdate" type="bool"   value="true" />
-      <param name="Bayes/VirtualPlacePriorThr" type="double" value="0.75" />
+      <param name="Bayes/FullPredictionUpdate" type="string" value="$(arg bayes_fullPredictionUpdate)" />
+      <param name="Bayes/PredictionLC"         type="string" value="0.1 0.36 0.30 0.16 0.062 0.0151 0.00255 0.00035"/>
+      <param name="Bayes/VirtualPlacePriorThr" type="string" value="$(arg bayes_virtualPlacePriorThr)" />
 
-      <param name="Mem/UseOdomGravity"      type="bool" value="true"/>
-      <param name="Mem/STMSize"             type="int"  value="$(arg mem_STMSize)" />
+      <param name="Mem/UseOdomGravity"      type="string" value="true"/>
+      <param name="Mem/STMSize"             type="string"  value="$(arg mem_STMSize)" />
         
-      <param name="RGBD/CreateOccupancyGrid"      type="bool"   value="true"/> <!--params to get rtab to output octomap-->
-      <param name="RGBD/AngularUpdate"            type="double" value="0.01" />
-      <param name="RGBD/LinearUpdate"             type="double" value="0.01" />
-      <param name="RGBD/LocalBundleOnLoopClosure" type="bool"   value="true" />
-      <param name="RGBD/ProximityOdomGuess"       type="bool"   value="true" />
-      <param name="RGBD/SavedLocalizationIgnored" type="bool"   value="true" />
+      <param name="RGBD/CreateOccupancyGrid"       type="string"   value="true"/> <!--params to get rtab to output octomap-->
+      <param name="RGBD/AngularUpdate"             type="string"   value="0.01" />
+      <param name="RGBD/LinearUpdate"              type="string"   value="0.01" />
+      <param name="RGBD/LocalBundleOnLoopClosure"  type="string"   value="true" />
+      <param name="RGBD/ProximityOdomGuess"        type="string"   value="true" />
+      <param name="RGBD/SavedLocalizationIgnored"  type="string"   value="true" />
+      <param name="RGBD/ProximityPathMaxNeighbors" type="string"   value="10"/>    <!-- Do also proximity detection by space by merging close scans together. -->
+      <param name="RGBD/NeighborLinkRefining"      type="string"   value="true"/>  <!-- Do odometry correction with consecutive laser scans -->
+	    <param name="RGBD/ProximityBySpace"          type="string"   value="true"/>  <!-- Local loop closure detection (using estimated position) with locations in WM -->
+	    <param name="RGBD/ProximityByTime"           type="string"   value="false"/> <!-- Local loop closure detection with locations in STM -->
+      <param name="RGBD/OptimizeFromGraphEnd"      type="string"   value="false"/> <!-- Optimize graph from initial node so /map -> /odom transform will be generated -->
+	    <param name="RGBD/OptimizeMaxError"          type="string"   value="3"/>	    <!-- Reject any loop closure causing large errors (>3x link's covariance) in the map -->
 
-      <param name="Vis/FeatureType"     type="int" value="8" />
-      <param name="Vis/MaxDepth"        type="int" value="8" />
-      <param name="Vis/MinInliers"      type="int" value="25" />
-      <param name="Vis/CorGuessWinSize" type="int" value="30" />
-      <param name="Vis/MaxFeatures"     type="int" value="1000" />
+      <param name="Vis/FeatureType"     type="string" value="8" />
+      <param name="Vis/MaxDepth"        type="string" value="8" />
+      <param name="Vis/MinInliers"      type="string" value="14" />
+      <param name="Vis/CorGuessWinSize" type="string" value="30" />
+      <param name="Vis/MaxFeatures"     type="string" value="1000" />
       
-      <param name="GridGlobal/MaxNodes"       type="int" value="$(arg max_nodes)"/>
+      <param name="GridGlobal/MaxNodes"       type="string" value="$(arg max_nodes)"/>
 
-      <param name="Grid/FromDepth"                  type="bool"   value="true"/> <!-- Create 3D occupancy grid from laser scan -->
-      <param name="Grid/3D"                         type="bool"   value="true"/>
-      <param name="Grid/CellSize"                   type="double" value="$(arg map_resolution)"/> <!--Param: Grid/CellSize = "0.1"   [Resolution of the occupancy grid.]-->
-      <param name="Grid/RayTracing"                 type="bool"   value="$(arg raytracing)"/>
-      <param name="Grid/RangeMax"                   type="double" value="$(arg grid_rangeMax)" />
-      <param name="Grid/NoiseFilteringMinNeighbors" type="int"    value="2" />
-      <param name="Grid/NoiseFilteringRadius"       type="double" value="0.05" />
+      <param name="Grid/FromDepth"                  type="string"   value="true"/> <!-- Create 3D occupancy grid from laser scan -->
+      <param name="Grid/3D"                         type="string"   value="true"/>
+      <param name="Grid/CellSize"                   type="string" value="$(arg map_resolution)"/> <!--Param: Grid/CellSize = "0.1"   [Resolution of the occupancy grid.]-->
+      <param name="Grid/RayTracing"                 type="string"   value="$(arg raytracing)"/>
+      <param name="Grid/RangeMax"                   type="string" value="$(arg grid_rangeMax)" />
+      <param name="Grid/NoiseFilteringMinNeighbors" type="string"    value="2" />
+      <param name="Grid/NoiseFilteringRadius"       type="string" value="0.05" />
      
-      <param name="Kp/DetectorStrategy" type="int" value="8" />
-      <param name="Kp/MaxDepth"         type="int" value="8" />
-      <param name="Kp/MaxFeatures"      type="int" value="500" />
+      <param name="Kp/DetectorStrategy" type="string" value="8" />
+      <param name="Kp/MaxDepth"         type="string" value="8" />
+      <param name="Kp/MaxFeatures"      type="string" value="500" />
 
-      <param name="ORB/Gpu"             type="bool" value="true" />
+      <param name="ORB/Gpu"             type="string" value="true" />
 
-      <param name="Optimizer/GravitySigma" type="double" value="0.3" />
+      <param name="Optimizer/GravitySigma" type="string" value="0.3" />
       
-      <param name="GTSAM/Optimizer"    type="int" value="0" />
+      <param name="GTSAM/Optimizer"    type="string" value="0" />
       
       <!-- APL: added Rtabmap ros configuration parameters -->   
       <param name="tf_delay"                  type="double" value="$(arg tf_delay)"/>  
@@ -458,7 +467,7 @@
     
       <remap from="rgb/image"       to="$(arg rgb_topic_relay)"/>
       <remap from="depth/image"     to="$(arg depth_topic_relay)"/>
-      <remap from="rgb/camera_info" to="$(arg camera_info_topic)"/>
+      <remap from="rgb/camera_info" to="$(arg camera_info_topic_relay)"/>
       
       <remap from="rgbd_image"      to="$(arg rgbd_topic_relay)"/>
       
