@@ -125,6 +125,7 @@ private:
 			{
 				rtabmap_ros::OdomInfo odomInfoMsg;
 
+				odomInfoMsg.header = odom->header;
 				odomInfoMsg.stamp = rtabmap_ros::timestampFromROS(odom->header.stamp);
 				if(lastOdomStamp_ == 0)
 				{
