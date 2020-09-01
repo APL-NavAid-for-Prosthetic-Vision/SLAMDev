@@ -6,7 +6,9 @@ Panels:
       Expanded:
         - /Global Options1
         - /Odometry1/Covariance1/Position1
-      Splitter Ratio: 0.4110580086708069
+        - /Mapped_Pose1/Covariance1/Position1
+        - /Mapped_Pose1/Covariance1/Orientation1
+      Splitter Ratio: 0.4096774160861969
     Tree Height: 247
   - Class: rviz/Selection
     Name: Selection
@@ -122,12 +124,19 @@ Visualization Manager:
       Unreliable: false
       Value: true
       Visibility:
+        ColorOccupancyGrid: false
         Depth_Image: false
         Grid: false
+        Info: false
+        MapCloud_data: false
+        Mapped_Pose: false
         Odometry: false
         TF: false
         Value: true
-        octomapBin_assembly: false
+        grid_Map: true
+        localPath: true
+        mapCloud: false
+        octomapBin_assembly: true
       Zoom Factor: 1
     - Angle Tolerance: 0.10000000149011612
       Class: rviz/Odometry
@@ -163,6 +172,155 @@ Visualization Manager:
       Topic: /t265/odom/sample
       Unreliable: false
       Value: true
+    - Class: rtabmap_ros/Info
+      Enabled: true
+      Name: Info
+      Topic: /rtabmap/info
+      Unreliable: false
+      Value: true
+    - Alpha: 1
+      Axes Length: 1
+      Axes Radius: 0.10000000149011612
+      Class: rviz/PoseWithCovariance
+      Color: 115; 210; 22
+      Covariance:
+        Orientation:
+          Alpha: 0.5
+          Color: 78; 154; 6
+          Color Style: Unique
+          Frame: Local
+          Offset: 0.20000000298023224
+          Scale: 0.10000000149011612
+          Value: true
+        Position:
+          Alpha: 0.30000001192092896
+          Color: 115; 210; 22
+          Scale: 0.15000000596046448
+          Value: true
+        Value: true
+      Enabled: true
+      Head Length: 0.03999999910593033
+      Head Radius: 0.03999999910593033
+      Name: Mapped_Pose
+      Shaft Length: 0.30000001192092896
+      Shaft Radius: 0.019999999552965164
+      Shape: Arrow
+      Topic: /rtabmap/localization_pose
+      Unreliable: false
+      Value: true
+    - Class: octomap_rviz_plugin/ColorOccupancyGrid
+      Enabled: true
+      Max. Height Display: 1
+      Max. Octree Depth: 16
+      Min. Height Display: -1
+      Name: ColorOccupancyGrid
+      Octomap Topic: /rtabmap/octomap_binary
+      Queue Size: 5
+      Value: true
+      Voxel Alpha: 1
+      Voxel Coloring: Z-Axis
+      Voxel Rendering: Occupied Voxels
+    - Alpha: 0.699999988079071
+      Class: rviz/Map
+      Color Scheme: map
+      Draw Behind: false
+      Enabled: true
+      Name: grid_Map
+      Topic: /rtabmap/grid_map
+      Unreliable: false
+      Use Timestamp: true
+      Value: true
+    - Alpha: 1
+      Autocompute Intensity Bounds: true
+      Autocompute Value Bounds:
+        Max Value: 10
+        Min Value: -10
+        Value: true
+      Axis: Z
+      Channel Name: intensity
+      Class: rviz/PointCloud2
+      Color: 255; 255; 255
+      Color Transformer: RGB8
+      Decay Time: 0
+      Enabled: false
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Max Intensity: 4096
+      Min Color: 0; 0; 0
+      Min Intensity: 0
+      Name: mapCloud
+      Position Transformer: XYZ
+      Queue Size: 10
+      Selectable: true
+      Size (Pixels): 3
+      Size (m): 0.009999999776482582
+      Style: Flat Squares
+      Topic: /rtabmap/cloud_map
+      Unreliable: false
+      Use Fixed Frame: true
+      Use rainbow: true
+      Value: false
+    - Alpha: 1
+      Autocompute Intensity Bounds: true
+      Autocompute Value Bounds:
+        Max Value: 10
+        Min Value: -10
+        Value: true
+      Axis: Z
+      Channel Name: intensity
+      Class: rtabmap_ros/MapCloud
+      Cloud decimation: 4
+      Cloud from scan: false
+      Cloud max depth (m): 4
+      Cloud min depth (m): 0
+      Cloud voxel size (m): 0.009999999776482582
+      Color: 255; 255; 255
+      Color Transformer: RGB8
+      Download graph: false
+      Download map: false
+      Enabled: false
+      Filter ceiling (m): 0
+      Filter floor (m): 0
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Max Intensity: 4096
+      Min Color: 0; 0; 0
+      Min Intensity: 0
+      Name: MapCloud_data
+      Node filtering angle (degrees): 30
+      Node filtering radius (m): 0
+      Position Transformer: XYZ
+      Size (Pixels): 3
+      Size (m): 0.009999999776482582
+      Style: Flat Squares
+      Topic: /rtabmap/mapData
+      Unreliable: false
+      Use Fixed Frame: true
+      Use rainbow: true
+      Value: false
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz/Path
+      Color: 25; 255; 0
+      Enabled: false
+      Head Diameter: 0.30000001192092896
+      Head Length: 0.20000000298023224
+      Length: 0.30000001192092896
+      Line Style: Lines
+      Line Width: 0.029999999329447746
+      Name: localPath
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Pose Color: 255; 85; 255
+      Pose Style: None
+      Radius: 0.029999999329447746
+      Shaft Diameter: 0.10000000149011612
+      Shaft Length: 0.10000000149011612
+      Topic: /rtabmap/local_path
+      Unreliable: false
+      Value: false
     - Class: octomap_rviz_plugin/ColorOccupancyGrid
       Enabled: false
       Max. Height Display: 1
@@ -199,25 +357,25 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 6.585380554199219
+      Distance: 6.496786117553711
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
         Swap Stereo Eyes: false
         Value: false
       Focal Point:
-        X: 0.6826602816581726
-        Y: -2.91839861869812
-        Z: -2.5730509757995605
+        X: 2.386439800262451
+        Y: -1.0346381664276123
+        Z: -1.3405317068099976
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.7597962617874146
+      Pitch: 0.9247963428497314
       Target Frame: map
       Value: Orbit (rviz)
-      Yaw: 1.7060004472732544
+      Yaw: 3.0660006999969482
     Saved: ~
 Window Geometry:
   Camera:
@@ -240,4 +398,4 @@ Window Geometry:
     collapsed: true
   Width: 1657
   X: 207
-  Y: 77
+  Y: 47

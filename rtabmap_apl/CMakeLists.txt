@@ -901,6 +901,14 @@ if(catkin_FOUND)
    DESTINATION ${CATKIN_DEVEL_PREFIX}/include
    FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp"
    )
+
+   if(BUILD_APP)
+      file(COPY ${PROJECT_SOURCE_DIR}/${PROJECT_PREFIX}/guilib/include/            
+      DESTINATION ${CATKIN_DEVEL_PREFIX}/include
+      FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp"
+      )
+   endif()
+
 endif()
 
 ADD_SUBDIRECTORY( utilite )
@@ -932,7 +940,7 @@ ENDIF(BUILD_EXAMPLES)
 if(catkin_FOUND)
     catkin_package(
         INCLUDE_DIRS ${CATKIN_DEVEL_PREFIX}/include
-        LIBRARIES rtabmap_utilite rtabmap_core
+        LIBRARIES rtabmap_utilite rtabmap_core rtabmap_gui
     )
 endif()
 
