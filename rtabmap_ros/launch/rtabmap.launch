@@ -417,9 +417,9 @@
 
       <param name="Vis/FeatureType"     type="string" value="8" />
       <param name="Vis/MaxDepth"        type="string" value="8" />
-      <param name="Vis/MinInliers"      type="string" value="14" />
+      <param name="Vis/MinInliers"      type="string" value="25" />
       <param name="Vis/CorGuessWinSize" type="string" value="30" />
-      <param name="Vis/MaxFeatures"     type="string" value="1000" />
+      <param name="Vis/MaxFeatures"     type="string" value="800" />
       
       <param name="GridGlobal/MaxNodes"       type="string" value="$(arg max_nodes)"/>
 
@@ -433,7 +433,7 @@
      
       <param name="Kp/DetectorStrategy" type="string" value="8" />
       <param name="Kp/MaxDepth"         type="string" value="8" />
-      <param name="Kp/MaxFeatures"      type="string" value="500" />
+      <param name="Kp/MaxFeatures"      type="string" value="400" />
 
       <param name="ORB/Gpu"             type="string" value="true" />
 
