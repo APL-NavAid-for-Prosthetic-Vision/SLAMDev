@@ -7,7 +7,7 @@
     <arg name="frame_id"                default="$(arg camera1)_link"/>  <!-- fixed body base_link -->
     <arg name="wait_for_transform"      default="0.2"/>
     <arg name="visual_odometry"         default="false"/> 
-    <arg name="queue_size"              default="4"/> 
+    <arg name="queue_size"              default="1"/> 
     <arg name="approx_sync"             default="true"/>   <!--false = exact synchronization-->
     <arg name="odom_topic_relay"        default="/t265/odom/sample_relay"/>   <!-- Odometry topic name -->  
     <arg name="odom_info_topic_relay"         default="/data_odom_sync/odom_info_relay" />
