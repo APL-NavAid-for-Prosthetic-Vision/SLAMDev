@@ -124,10 +124,11 @@
   <arg name="tf_delay"                     default="0.033" />
   <arg name="grid_rangeMax"                default="8.0"/>
   <arg name="mem_STMSize"                  default="10"/>
-  <arg name="bayes_fullPredictionUpdate"   default="false"/>
+  <arg name="bayes_fullPredictionUpdate"   default="true"/>
   <arg name="bayes_virtualPlacePriorThr"   default="0.75"/>
   <arg name="subscribe_odom_info"          default="$(arg visual_odometry)"/>
-  
+  <arg name="imageAlreadyRectify"          default="false"/>  <!-- Images are already rectified. By default RTAB-Map assumes that received images are rectified. If they are not, they can be rectified by RTAB-Map if this parameter is false. -->
+  <arg name="rectifyOnlyFeatures"          default="true"/>   <!-- If ImagesAlreadyRectified is false and this parameter is true, the whole RGB image will not be rectified, only the features.-->
   
 
   <!-- These arguments should not be modified directly, see referred topics without "_relay" suffix above -->
@@ -389,11 +390,13 @@
      
       <!-- APL: added Rtabmap parameters --> 
       <!--  <param name="" type="" value="" /> -->   
-      <param name="Rtabmap/TimeThr"           type="string" value="$(arg time_threshold)"/>
-      <param name="Rtabmap/MemoryThr"         type="string" value="$(arg memory_threshold)"/> 
-      <param name="Rtabmap/DetectionRate"     type="string" value="$(arg rtabmap_detectionRate)"/>
-      <param name="Rtabmap/WorkingDirectory"  type="string" value="$(arg rtabmap_workingDirectory)"/>
-      <param name="Rtabmap/LoopGPS"           type="string" value="false" />
+      <param name="Rtabmap/TimeThr"                type="string" value="$(arg time_threshold)"/>
+      <param name="Rtabmap/MemoryThr"              type="string" value="$(arg memory_threshold)"/> 
+      <param name="Rtabmap/DetectionRate"          type="string" value="$(arg rtabmap_detectionRate)"/>
+      <param name="Rtabmap/WorkingDirectory"       type="string" value="$(arg rtabmap_workingDirectory)"/>
+      <param name="Rtabmap/LoopGPS"                type="string" value="false"/> 
+      <param name="Rtabmap/ImagesAlreadyRectified" type="string" value="$(arg imageAlreadyRectify)"/> <!-- Images are already rectified. By default RTAB-Map assumes that received images are rectified. If they are not, they can be rectified by RTAB-Map if this parameter is false. -->
+      <param name="Rtabmap/RectifyOnlyFeatures"    type="string" value="$(arg rectifyOnlyFeatures)"/> <!-- If ImagesAlreadyRectified is false and this parameter is true, the whole RGB image will not be rectified, only the features.-->
         
       <param name="Bayes/FullPredictionUpdate" type="string" value="$(arg bayes_fullPredictionUpdate)" />
       <param name="Bayes/PredictionLC"         type="string" value="0.1 0.36 0.30 0.16 0.062 0.0151 0.00255 0.00035"/>
@@ -417,27 +420,33 @@
 
       <param name="Vis/FeatureType"     type="string" value="8" />
       <param name="Vis/MaxDepth"        type="string" value="8" />
-      <param name="Vis/MinInliers"      type="string" value="25" />
+      <param name="Vis/MinInliers"      type="string" value="20" />
       <param name="Vis/CorGuessWinSize" type="string" value="30" />
-      <param name="Vis/MaxFeatures"     type="string" value="800" />
+      <param name="Vis/MaxFeatures"     type="string" value="1000" />
       
       <param name="GridGlobal/MaxNodes"       type="string" value="$(arg max_nodes)"/>
 
       <param name="Grid/FromDepth"                  type="string"   value="true"/> <!-- Create 3D occupancy grid from laser scan -->
       <param name="Grid/3D"                         type="string"   value="true"/>
-      <param name="Grid/CellSize"                   type="string" value="$(arg map_resolution)"/> <!--Param: Grid/CellSize = "0.1"   [Resolution of the occupancy grid.]-->
+      <param name="Grid/CellSize"                   type="string"   value="$(arg map_resolution)"/> <!--Param: Grid/CellSize = "0.1"   [Resolution of the occupancy grid.]-->
       <param name="Grid/RayTracing"                 type="string"   value="$(arg raytracing)"/>
-      <param name="Grid/RangeMax"                   type="string" value="$(arg grid_rangeMax)" />
-      <param name="Grid/NoiseFilteringMinNeighbors" type="string"    value="2" />
-      <param name="Grid/NoiseFilteringRadius"       type="string" value="0.05" />
+      <param name="Grid/RangeMax"                   type="string"    value="$(arg grid_rangeMax)" />
+      <param name="Grid/NoiseFilteringMinNeighbors" type="string"    value="5" />
+      <param name="Grid/NoiseFilteringRadius"       type="string"    value="0.05" />
+      <param name="Grid/DepthDecimation"            type="string"    value="4"/>
      
       <param name="Kp/DetectorStrategy" type="string" value="8" />
       <param name="Kp/MaxDepth"         type="string" value="8" />
-      <param name="Kp/MaxFeatures"      type="string" value="400" />
+      <param name="Kp/MaxFeatures"      type="string" value="500" />
+      <param name="GFTT/MinDistance"    type="string" value="10"/>
+      <param name="GFTT/QualityLevel"   type="string" value="0.00001"/>
 
       <param name="ORB/Gpu"             type="string" value="true" />
 
       <param name="Optimizer/GravitySigma" type="string" value="0.3" />
+      <param name="Optimizer/Iterations"   type="string" value="30" />
+      <param name="Optimizer/Strategy"     type="string" value="2" />
+      <param name="Optimizer/Epsilon"      type="string" value="0.00001" />
       
       <param name="GTSAM/Optimizer"    type="string" value="0" />
       
