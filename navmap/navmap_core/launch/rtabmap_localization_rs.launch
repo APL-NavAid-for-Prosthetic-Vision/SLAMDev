@@ -1,0 +1,39 @@
+<launch>
+
+  <!-- ********** RealSense cameras LAUNCH ********** -->
+  <arg name="device_type_camera1"     default="t265"/>
+  <arg name="device_type_camera2"    	default="d435"/>	
+  <arg name="serial_no_camera1"    	  default="943222110165"/>
+  <arg name="serial_no_camera2"    	  default="919122072217"/>        
+  <arg name="camera1"              	  default="t265"/>		<!-- Note: Replace with camera name -->
+  <arg name="camera2"              	  default="d435"/>		<!-- Note: Replace with camera name -->
+  <arg name="clip_distance"           default="-4"/>
+  <arg name="initial_reset"           default="false"/>
+
+  <include file="$(find navmap_sensors)/launch/rs_d435i_t265_base.launch">
+    <arg name="device_type_camera1"             value="$(arg device_type_camera1)"/>
+    <arg name="device_type_camera2"             value="$(arg device_type_camera2)"/>
+    <arg name="serial_no_camera1"               value="$(arg serial_no_camera1)"/>
+    <arg name="serial_no_camera2"               value="$(arg serial_no_camera2)"/>
+    <arg name="camera1"                         value="$(arg camera1)"/>
+    <arg name="camera2"                         value="$(arg camera2)"/>
+    <arg name="clip_distance"                   value="$(arg clip_distance)"/>
+    <arg name="initial_reset"                   value="$(arg initial_reset)"/>
+  </include>
+
+  <!-- APL rtabmap_ros -->
+  <include file="$(find rtabmap_ros)/launch/rtabmap_extOdom_jetson.launch" >
+    <arg name="rtabmap_output"          default="screen"/>
+    <arg name="map_frame_id"            default="world"/> 
+    <arg name="localization"            default="true"/>
+    <arg name="map_always_update"       default="true"/>
+    <arg name="raytracing"              default="true"/>
+    <arg name="frame_id"                default="t265_link"/>
+    <arg name="odom_topic"              default="/t265/odom/sample"/>
+    <arg name="odom_info_topic"         default="/data_odom_sync/odom_info"/>
+    <arg name="rgb_topic"               default="/d435/color/image_raw"/>
+    <arg name="camera_info_topic"       default="/d435/color/camera_info"/>
+    <arg name="depth_topic"             default="/d435/aligned_depth_to_color/image_filtered"/>
+    <arg name="depth_camera_info_topic" default="/d435/aligned_depth_to_color/camera_info"/>
+  </include>
+</launch>

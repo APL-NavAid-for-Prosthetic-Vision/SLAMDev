@@ -47,6 +47,8 @@
   <build_depend>costmap_2d</build_depend>
   <build_depend>find_object_2d</build_depend>
 
+  <build_depend>libpcl-all-dev</build_depend>
+
 
   <run_depend>cv_bridge</run_depend>
   <run_depend>roscpp</run_depend>
@@ -82,10 +84,9 @@
   <run_depend>class_loader</run_depend>
   <run_depend>costmap_2d</run_depend>
   <run_depend>find_object_2d</run_depend>
-  
 
-  <build_depend>libpcl-all-dev</build_depend>
-
+  <!-- particular configuration -->
+  <run_depend>navmap_sensors</run_depend>
   
   <export>
 	<nodelet plugin="${prefix}/repository/rtabmap_ros/nodelet_plugins.xml" />

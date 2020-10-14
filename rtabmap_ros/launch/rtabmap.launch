@@ -123,6 +123,11 @@
   <arg name="odom_info_topic"              default="/odom_info" />
   <arg name="tf_delay"                     default="0.033" />
   <arg name="grid_rangeMax"                default="8.0"/>
+  <arg name="grid_footprintLength"         default="0.0"/>
+  <arg name="grid_footprintWidth"          default="0.0"/>
+  <arg name="grid_footprintHeight"         default="0.0"/>
+  <arg name="grid_maxObstacleHeight"       default="2.0"/>
+  <arg name="map_always_update"            default="false"/>
   <arg name="mem_STMSize"                  default="10"/>
   <arg name="bayes_fullPredictionUpdate"   default="true"/>
   <arg name="bayes_virtualPlacePriorThr"   default="0.75"/>
@@ -402,21 +407,28 @@
       <param name="Bayes/PredictionLC"         type="string" value="0.1 0.36 0.30 0.16 0.062 0.0151 0.00255 0.00035"/>
       <param name="Bayes/VirtualPlacePriorThr" type="string" value="$(arg bayes_virtualPlacePriorThr)" />
 
-      <param name="Mem/UseOdomGravity"      type="string" value="true"/>
-      <param name="Mem/STMSize"             type="string"  value="$(arg mem_STMSize)" />
+      <param name="Mem/UseOdomGravity"       type="string"  value="true"/>
+      <param name="Mem/STMSize"              type="string"  value="$(arg mem_STMSize)" />
+      <param name="Mem/NotLinkedNodesKept"   type="string"  value="false"/>
+      <param name="Mem/RehearsalSimilarity"  type="string"  value="0.60"/>
         
-      <param name="RGBD/CreateOccupancyGrid"       type="string"   value="true"/> <!--params to get rtab to output octomap-->
-      <param name="RGBD/AngularUpdate"             type="string"   value="0.01" />
-      <param name="RGBD/LinearUpdate"              type="string"   value="0.01" />
-      <param name="RGBD/LocalBundleOnLoopClosure"  type="string"   value="true" />
-      <param name="RGBD/ProximityOdomGuess"        type="string"   value="true" />
-      <param name="RGBD/SavedLocalizationIgnored"  type="string"   value="true" />
-      <param name="RGBD/ProximityPathMaxNeighbors" type="string"   value="10"/>    <!-- Do also proximity detection by space by merging close scans together. -->
-      <param name="RGBD/NeighborLinkRefining"      type="string"   value="true"/>  <!-- Do odometry correction with consecutive laser scans -->
-	    <param name="RGBD/ProximityBySpace"          type="string"   value="true"/>  <!-- Local loop closure detection (using estimated position) with locations in WM -->
-	    <param name="RGBD/ProximityByTime"           type="string"   value="false"/> <!-- Local loop closure detection with locations in STM -->
-      <param name="RGBD/OptimizeFromGraphEnd"      type="string"   value="false"/> <!-- Optimize graph from initial node so /map -> /odom transform will be generated -->
-	    <param name="RGBD/OptimizeMaxError"          type="string"   value="3"/>	    <!-- Reject any loop closure causing large errors (>3x link's covariance) in the map -->
+      <param name="RGBD/CreateOccupancyGrid"          type="string"   value="true"/> <!--params to get rtab to output octomap-->
+      <param name="RGBD/AngularUpdate"                type="string"   value="0.01" />
+      <param name="RGBD/LinearUpdate"                 type="string"   value="0.01" />
+      <param name="RGBD/LinearSpeedUpdate"            type="string"   value="0.0" />
+      <param name="RGBD/AngularSpeedUpdate"           type="string"   value="0.0" />
+      <param name="RGBD/LocalBundleOnLoopClosure"     type="string"   value="true" />
+      <param name="RGBD/MaxLocalRetrieved"            type="string"   value="4" />
+      <param name="RGBD/LocalImmunizationRatio"       type="string"   value="0.5" />
+      <param name="RGBD/ProximityPathFilteringRadius" type="string"   value="0.1" />
+      <param name="RGBD/ProximityOdomGuess"           type="string"   value="true" />
+      <param name="RGBD/SavedLocalizationIgnored"     type="string"   value="true" />
+      <param name="RGBD/ProximityPathMaxNeighbors"    type="string"   value="10"/>    <!-- Do also proximity detection by space by merging close scans together. -->
+      <param name="RGBD/NeighborLinkRefining"         type="string"   value="true"/>  <!-- Do odometry correction with consecutive laser scans -->
+	    <param name="RGBD/ProximityBySpace"             type="string"   value="true"/>  <!-- Local loop closure detection (using estimated position) with locations in WM -->
+	    <param name="RGBD/ProximityByTime"              type="string"   value="false"/> <!-- Local loop closure detection with locations in STM -->
+      <param name="RGBD/OptimizeFromGraphEnd"         type="string"   value="false"/> <!-- Optimize graph from initial node so /map -> /odom transform will be generated -->
+	    <param name="RGBD/OptimizeMaxError"             type="string"   value="3"/>	    <!-- Reject any loop closure causing large errors (>3x link's covariance) in the map -->
 
       <param name="Vis/FeatureType"     type="string" value="8" />
       <param name="Vis/MaxDepth"        type="string" value="8" />
@@ -430,10 +442,14 @@
       <param name="Grid/3D"                         type="string"   value="true"/>
       <param name="Grid/CellSize"                   type="string"   value="$(arg map_resolution)"/> <!--Param: Grid/CellSize = "0.1"   [Resolution of the occupancy grid.]-->
       <param name="Grid/RayTracing"                 type="string"   value="$(arg raytracing)"/>
-      <param name="Grid/RangeMax"                   type="string"    value="$(arg grid_rangeMax)" />
-      <param name="Grid/NoiseFilteringMinNeighbors" type="string"    value="5" />
-      <param name="Grid/NoiseFilteringRadius"       type="string"    value="0.05" />
-      <param name="Grid/DepthDecimation"            type="string"    value="4"/>
+      <param name="Grid/RangeMax"                   type="string"   value="$(arg grid_rangeMax)" />
+      <param name="Grid/NoiseFilteringMinNeighbors" type="string"   value="3" />
+      <param name="Grid/NoiseFilteringRadius"       type="string"   value="0.05" />
+      <param name="Grid/DepthDecimation"            type="string"   value="4"/>
+      <param name="Grid/FootprintLength"            type="string"   value="$(arg grid_footprintLength)"/>
+      <param name="Grid/FootprintWidth"             type="string"   value="$(arg grid_footprintWidth)"/>
+      <param name="Grid/FootprintHeight"            type="string"   value="$(arg grid_footprintHeight)"/>
+      <param name="Grid/MaxObstacleHeight"          type="string"   value="$(arg grid_maxObstacleHeight)"/>
      
       <param name="Kp/DetectorStrategy" type="string" value="8" />
       <param name="Kp/MaxDepth"         type="string" value="8" />
@@ -449,10 +465,11 @@
       <param name="Optimizer/Epsilon"      type="string" value="0.00001" />
       
       <param name="GTSAM/Optimizer"    type="string" value="0" />
-      
+
       <!-- APL: added Rtabmap ros configuration parameters -->   
       <param name="tf_delay"                  type="double" value="$(arg tf_delay)"/>  
-      <param name="initial_pose"              type="string" value="$(arg initial_pose)"/>  
+      <param name="initial_pose"              type="string" value="$(arg initial_pose)"/> 
+      <param name="map_always_update"         type="bool"   value="$(arg map_always_update)"/>
 
 
     </node>

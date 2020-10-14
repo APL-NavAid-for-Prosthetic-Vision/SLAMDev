@@ -13,26 +13,26 @@
   <arg name="color_height"              default="480"/>
   <arg name="depth_width"               default="640"/>
   <arg name="depth_height"              default="480"/>
-  <arg name="unite_imu_method"          default="linear_interpolation"/>
   <arg name="clip_distance"             default="-2"/>
   <arg name="topic_odom_in"             default="odom_in"/>
   <arg name="calib_odom_file"           default=""/>
-  <arg name="enable_infra1"             default="false"/>
-  <arg name="enable_infra2"             default="false"/>
+  
+  <arg name="camera_raw_topic"         default="/d435/color/image_raw"/>
+  <arg name="camera_info_topic"        default="/d435/color/camera_info"/>
+  <arg name="image_rect_topic"         default="/d435/color/image_rect_color"/>
 
-  <group ns="$(arg camera1)">
+ <group ns="$(arg camera1)">
     <include file="$(find realsense2_camera)/launch/includes/nodelet.launch.xml">
       <arg name="device_type"           value="$(arg device_type_camera1)"/>
       <arg name="serial_no"             value="$(arg serial_no_camera1)"/>
-      <arg name="tf_prefix"         	  value="$(arg tf_prefix_camera1)"/>
+      <arg name="tf_prefix"         		value="$(arg tf_prefix_camera1)"/>
       <arg name="initial_reset"         value="$(arg initial_reset)"/>
       <arg name="enable_fisheye1"       value="$(arg enable_fisheye)"/>
       <arg name="enable_fisheye2"       value="$(arg enable_fisheye)"/>
       <arg name="topic_odom_in"         value="$(arg topic_odom_in)"/>
       <arg name="calib_odom_file"       value="$(arg calib_odom_file)"/>
-      <arg name="unite_imu_method"      value="$(arg unite_imu_method)"/>
-      <arg name="enable_sync"           value="true"/>
       <arg name="enable_pose"           value="true"/>
+      <arg name="enable_sync"           value="true"/>
     </include>
   </group>
 
@@ -49,15 +49,21 @@
       <arg name="depth_width"           value="$(arg depth_width)"/>
       <arg name="depth_height"          value="$(arg depth_height)"/>
       <arg name="clip_distance"         value="$(arg clip_distance)"/>
-      <arg name="enable_infra1"         value="$(arg enable_infra1)"/>
-      <arg name="enable_infra2"         value="$(arg enable_infra2)"/>
-      <arg name="unite_imu_method"      value="$(arg unite_imu_method)"/>
       <arg name="enable_sync"           value="true"/>
     </include>
   </group>
 
-  <!-- Loads the camera model -->
-  <param name="robot_description" command="$(find xacro)/xacro '$(find slam_sensors)/urdf/mount_t265_d435.urdf.xacro' tf_prefix_camera1:=$(arg tf_prefix_camera1) tf_prefix_camera2:=$(arg tf_prefix_camera2)" />
+  <!-- start the image_proc manager -->
+  <node pkg="nodelet" type="nodelet" name="image_proc"  args="manager"/>
+  <node pkg="nodelet" type="nodelet" name="rectify_color" args="load image_proc/rectify image_proc">
+    <remap from="image_mono"  to="$(arg camera_raw_topic)" />
+    <remap from="camera_info" to="$(arg camera_info_topic)"/>
+    <remap from="image_rect"  to="$(arg image_rect_topic)" />
+  </node>  
 
-  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
+  <node pkg="navmap_sensors" type="edge_filter.py" name="edge_filter" output="screen"/>
+
+  <node pkg="tf" type="static_transform_publisher" name="t265_to_d400" args="0.009 0.021 0.027 0.000 -0.018 0.005 /$(arg tf_prefix_camera1)_link /$(arg tf_prefix_camera2)_link 100"/>
+  <!-- <node pkg="tf" type="static_transform_publisher" name="sensor_base_to_d400" args="-0.04 0 -0.027 0 0 0 /$(arg tf_prefix_camera2)_link /sensor_base 100"/> -->
+
 </launch>
