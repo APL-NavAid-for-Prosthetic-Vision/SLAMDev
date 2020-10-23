@@ -70,4 +70,6 @@ handheld_base_map_converter:
   ugv_occ_grid_topic:       '/rtabmap/grid_map'
   ugv_converted_map_topic:  '/ugv/map'
 
+ugv_odometry_estimator_node:
+  loop_rate:        30
 

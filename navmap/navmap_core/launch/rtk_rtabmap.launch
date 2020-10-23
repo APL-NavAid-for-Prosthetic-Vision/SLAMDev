@@ -34,7 +34,7 @@
   <!-- APL rtabmap_ros -->
   <include file="$(find rtabmap_ros)/launch/rtabmap_extOdom_jetson.launch" >
     <arg name="rtabmap_output"          default="log"/> 
-    <arg name="frame_id"                default="t265_link"/>
+    <arg name="frame_id"                default="t265_pose_frame"/>
     <arg name="odom_topic"              default="/t265/odom/sample"/>
     <arg name="odom_info_topic"         default="/data_odom_sync/odom_info"/>
     <arg name="rgb_topic"               default="/d435/color/image_raw"/>

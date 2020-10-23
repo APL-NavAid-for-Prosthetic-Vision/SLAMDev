@@ -89,7 +89,7 @@
   <run_depend>navmap_sensors</run_depend>
   
   <export>
-	<nodelet plugin="${prefix}/repository/rtabmap_ros/nodelet_plugins.xml" />
+	<nodelet plugin="${prefix}/nodelet_plugins.xml" />
 	<rviz plugin="${prefix}/repository/rtabmap_ros/rviz_plugins.xml"/>
 	<costmap_2d plugin="${prefix}/repository/rtabmap_ros/costmap_plugins.xml"/>
   </export>
