@@ -1,9 +1,8 @@
-cmake_minimum_required(VERSION 3.0.2)
+cmake_minimum_required(VERSION 2.8.3)
 project(rtabmap_ros)
 
 SET(RTABMAP_ROS_PATH "${PROJECT_SOURCE_DIR}/repository/rtabmap_ros")
 
-#[[
 # Policy CMP0043 introduced in cmake version 3.0 IGNORES the use of COMPILE_DEFINITIONS suffixed variables, e.g. COMPILE_DEFINITIONS_DEBUG
 # Set to OLD behavior until minimum cmake version >= 2.8.10 (version that COMPILE_DEFINITIONS can be set by generator expressions instead)
 if (POLICY CMP0043)
@@ -14,7 +13,6 @@ endif (POLICY CMP0043)
 if (POLICY CMP0042)
     cmake_policy(SET CMP0042 OLD)
 endif (POLICY CMP0042)
-]]
 
 ## Find catkin macros and libraries
 find_package(catkin REQUIRED COMPONENTS
@@ -34,10 +32,18 @@ find_package(find_object_2d)
 ## System dependencies are found with CMake's conventions
 # find_package(Boost REQUIRED COMPONENTS system)
 find_package(rtabmap_apl 0.20.0 REQUIRED)
+message(STATUS "rtabmap_apl_INCLUDE_DIRS=${rtabmap_apl_INCLUDE_DIRS}")
+message(STATUS "rtabmap_apl_LIBRARIES=${rtabmap_apl_LIBRARIES}")
 
 find_package(OpenCV 3.4.10 REQUIRED)
 
+option(RTABMAP_GUI "rtabmap_apl library librtabmap_gui.so" OFF)
+
+IF(RTABMAP_GUI)
+FIND_PACKAGE(PCL 1.7 REQUIRED QUIET COMPONENTS common io kdtree search surface filters registration sample_consensus segmentation visualization)
+ELSE()
 FIND_PACKAGE(PCL 1.7 REQUIRED QUIET COMPONENTS common io kdtree search surface filters registration sample_consensus segmentation )
+ENDIF()
 add_definitions(${PCL_DEFINITIONS})  #To include -march=native if set
 
 option(RTABMAP_SYNC_MULTI_RGBD "Build with multi RGBD camera synchronization support"  OFF)
@@ -50,8 +56,6 @@ ENDIF(RTABMAP_SYNC_MULTI_RGBD)
 IF(RTABMAP_SYNC_USER_DATA)
 add_definitions("-DRTABMAP_SYNC_USER_DATA")
 ENDIF(RTABMAP_SYNC_USER_DATA)
-
-OPTION(RTABMAP_GUI "Build GUI" OFF)
 
 #Qt stuff
 # If librtabmap_gui.so is found, rtabmapviz will be built
@@ -157,12 +161,12 @@ ENDIF(find_object_2d_FOUND)
 
 catkin_package(
   INCLUDE_DIRS ${RTABMAP_ROS_PATH}/include
-  LIBRARIES rtabmap_ros
+  LIBRARIES rtabmap_ros rtabmap_sync rtabmap_plugins
   CATKIN_DEPENDS cv_bridge roscpp rospy sensor_msgs std_msgs std_srvs nav_msgs geometry_msgs visualization_msgs
                  image_transport tf tf_conversions tf2_ros eigen_conversions laser_geometry pcl_conversions 
                  pcl_ros nodelet dynamic_reconfigure message_filters class_loader rosgraph_msgs 
                  stereo_msgs move_base_msgs image_geometry ${optional_dependencies} 
-  DEPENDS OpenCV
+  DEPENDS rtabmap_apl OpenCV
 )
 
 ###########
@@ -511,8 +515,6 @@ install(PROGRAMS
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 
-
-
 ## Mark executables and/or libraries for installation
 install(TARGETS 
    rtabmap_sync
@@ -537,7 +539,6 @@ install(TARGETS
    RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 
-
 IF(RTABMAP_GUI)
     install(TARGETS 
        rtabmapviz
@@ -555,23 +556,21 @@ install(DIRECTORY ${RTABMAP_ROS_PATH}/include/${PROJECT_NAME}/
    PATTERN ".svn" EXCLUDE
 )
 
-#[[
 ## Mark other files for installation (e.g. launch and bag files, etc.)
 install(FILES
-   launch/rtabmap.launch
-   launch/rgbd_mapping.launch
-   launch/stereo_mapping.launch
-   #launch/data_recorder.launch
-   #launch/rgbd_mapping_kinect2.launch
+   ${RTABMAP_ROS_PATH}/launch/rtabmap.launch
+   ${RTABMAP_ROS_PATH}/launch/rgbd_mapping.launch
+   ${RTABMAP_ROS_PATH}/launch/stereo_mapping.launch
+   ${RTABMAP_ROS_PATH}/launch/data_recorder.launch
+   ${RTABMAP_ROS_PATH}/launch/rgbd_mapping_kinect2.launch
    DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/launch
 )
 install(DIRECTORY 
-   launch/config
-   launch/data
-   launch/demo
+   ${RTABMAP_ROS_PATH}/launch/config
+   ${RTABMAP_ROS_PATH}/launch/data
+   ${RTABMAP_ROS_PATH}/launch/demo
    DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/launch
 )
-]]
 
 ## install plugins/nodelets xml
 install(FILES
