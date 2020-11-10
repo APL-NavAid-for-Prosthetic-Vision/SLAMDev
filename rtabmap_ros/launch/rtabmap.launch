@@ -63,7 +63,7 @@
   <arg name="rgbd_topic"              default="rgbd_image" />
   <arg name="depth_scale"             default="1.0" />         <!-- Deprecated, use rgbd_depth_scale instead -->
   <arg name="rgbd_depth_scale"        default="$(arg depth_scale)" />
-  <arg name="rgbd_decimation"         default="4" />
+  <arg name="rgbd_decimation"         default="1" />
   
   <arg name="compressed"              default="false"/>         <!-- If you want to subscribe to compressed image topics -->
   <arg name="rgb_image_transport"     default="compressed"/>    <!-- Common types: compressed, theora (see "rosrun image_transport list_transports") -->
@@ -404,24 +404,29 @@
       <param name="Mem/NotLinkedNodesKept"   type="string"  value="false"/>
       <param name="Mem/RehearsalSimilarity"  type="string"  value="0.60"/>
         
-      <param name="RGBD/CreateOccupancyGrid"          type="string"   value="true"/> <!--params to get rtab to output octomap-->
+      <param name="RGBD/CreateOccupancyGrid"          type="string"   value="true"/>                    <!--params to get rtab to output octomap-->
       <param name="RGBD/AngularUpdate"                type="string"   value="0.01" />
       <param name="RGBD/LinearUpdate"                 type="string"   value="0.01" />
       <param name="RGBD/LinearSpeedUpdate"            type="string"   value="0.0" />
       <param name="RGBD/AngularSpeedUpdate"           type="string"   value="0.0" />
-      <param name="RGBD/LocalBundleOnLoopClosure"     type="string"   value="true" />
-      <param name="RGBD/MaxLocalRetrieved"            type="string"   value="0.0" />
+      <param name="RGBD/LocalBundleOnLoopClosure"     type="string"   value="false"/>
+      <param name="RGBD/MaxLocalRetrieved"            type="string"   value="2" />                        <!-- Maximum local locations retrieved (0=disabled) near the current pose in the local map -->
       <param name="RGBD/LocalImmunizationRatio"       type="string"   value="0.5" />
-      <param name="RGBD/ProximityPathFilteringRadius" type="string"   value="0.5" />
-      <param name="RGBD/ProximityOdomGuess"           type="string"   value="true" />
-      <param name="RGBD/SavedLocalizationIgnored"     type="string"   value="true" />
-      <param name="RGBD/ProximityPathMaxNeighbors"    type="string"   value="10"/>                           <!-- Do also proximity detection by space by merging close scans together. -->
-      <param name="RGBD/NeighborLinkRefining"         type="string"   value="true"/>                         <!-- Do odometry correction with consecutive laser scans -->
-	    <param name="RGBD/ProximityBySpace"             type="string"   value="true"/>                         <!-- Local loop closure detection (using estimated position) with locations in WM -->
-	    <param name="RGBD/ProximityByTime"              type="string"   value="$(arg rgbd_proximityByTime)"/>  <!-- Local loop closure detection with locations in STM -->
-      <param name="RGBD/OptimizeFromGraphEnd"         type="string"   value="false"/>                        <!-- Optimize graph from initial node so /map -> /odom transform will be generated -->
+      <param name="RGBD/SavedLocalizationIgnored"     type="string"   value="true" />                        <!-- If true, RTAB-Map won't assume it is restarting from the same place than where it shut down previously.-->
+                               <!-- Maximum neighbor nodes compared on each path. -->
+      <param name="RGBD/NeighborLinkRefining"         type="string"   value="false"/>                         <!-- Do odometry correction with consecutive laser scans -->
+	    <param name="RGBD/OptimizeFromGraphEnd"         type="string"   value="false"/>                        <!-- Optimize graph from initial node so /map -> /odom transform will be generated -->
 	    <param name="RGBD/OptimizeMaxError"             type="string"   value="$(arg rgbd_optimizeMaxError)"/> <!-- Reject any loop closure causing large errors (>3x link's covariance) in the map -->
       <param name="RGBD/MaxOdomCacheSize"             type="string"   value="$(arg rgbd_maxOdomCacheSize)"/>
+
+      <!-- Local/Proximity loop closure detection -->
+      <param name="RGBD/ProximityMaxPaths"            type="string"   value="5" />
+      <param name="RGBD/ProximityPathFilteringRadius" type="string"   value="0.5" />
+      <param name="RGBD/ProximityPathMaxNeighbors"    type="string"   value="10"/>  
+      <param name="RGBD/ProximityOdomGuess"           type="string"   value="true" />
+      <param name="RGBD/ProximityBySpace"             type="string"   value="true"/>                         <!-- Local loop closure detection (using estimated position) with locations in WM -->
+	    <param name="RGBD/ProximityByTime"              type="string"   value="$(arg rgbd_proximityByTime)"/>  <!-- Local loop closure detection with locations in STM -->
+      
 
       <param name="Vis/FeatureType"     type="string" value="8" />
       <param name="Vis/MaxDepth"        type="string" value="10" />
@@ -431,7 +436,7 @@
       
       <param name="GridGlobal/MaxNodes"       type="string" value="$(arg max_nodes)"/>
 
-      <param name="Grid/FromDepth"                  type="string"   value="true"/> <!-- Create 3D occupancy grid from laser scan -->
+      <param name="Grid/FromDepth"                  type="string"   value="true"/> <!-- Create occupancy grid from depth image(s) -->
       <param name="Grid/3D"                         type="string"   value="true"/>
       <param name="Grid/CellSize"                   type="string"   value="$(arg map_resolution)"/> <!--Param: Grid/CellSize = "0.1"   [Resolution of the occupancy grid.]-->
       <param name="Grid/RayTracing"                 type="string"   value="$(arg raytracing)"/>
@@ -456,7 +461,7 @@
       <param name="Optimizer/Iterations"    type="string" value="30" />
       <param name="Optimizer/Strategy"      type="string" value="2" />
       <param name="Optimizer/Epsilon"       type="string" value="0.00001" />
-      <param name="Optimizer/PriorsIgnored" type="string" value="false" />
+      <param name="Optimizer/PriorsIgnored" type="string" value="true" />
       <param name="Optimizer/Robust"        type="string" value="$(arg optimizer_robust)" />
       
       <param name="GTSAM/Optimizer"    type="string" value="0" />

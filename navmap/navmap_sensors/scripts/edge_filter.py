@@ -12,8 +12,8 @@ from cv_bridge import CvBridge, CvBridgeError
 
 class SubThenFilter:
     def __init__(self):
-        self.sub = rospy.Subscriber("/d435/aligned_depth_to_color/image_raw", Image, self.image_callback, queue_size=1)
-        self.pub = rospy.Publisher("/d435/aligned_depth_to_color/image_filtered", Image, queue_size=1)
+        self.sub = rospy.Subscriber("/d400/aligned_depth_to_color/image_rect", Image, self.image_callback, queue_size=1)
+        self.pub = rospy.Publisher("/d400/aligned_depth_to_color/image_filtered", Image, queue_size=1)
         self.bridge = CvBridge()
 
     def image_callback(self, data):
