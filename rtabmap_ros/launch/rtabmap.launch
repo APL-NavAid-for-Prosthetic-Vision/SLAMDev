@@ -138,8 +138,8 @@
   <arg name="bayes_fullPredictionUpdate"   default="true"/>
   <arg name="bayes_virtualPlacePriorThr"   default="0.85"/>
   <arg name="subscribe_odom_info"          default="$(arg visual_odometry)"/>
-  <arg name="imageAlreadyRectify"          default="false"/>  <!-- Images are already rectified. By default RTAB-Map assumes that received images are rectified. If they are not, they can be rectified by RTAB-Map if this parameter is false. -->
-  <arg name="rectifyOnlyFeatures"          default="true"/>   <!-- If ImagesAlreadyRectified is false and this parameter is true, the whole RGB image will not be rectified, only the features.-->
+  <arg name="imageAlreadyRectify"          default="true"/>    <!-- (default:true) Images are already rectified. By default RTAB-Map assumes that received images are rectified. If they are not, they can be rectified by RTAB-Map if this parameter is false. -->
+  <arg name="rectifyOnlyFeatures"          default="false"/>   <!-- If ImagesAlreadyRectified is false and this parameter is true, the whole RGB image will not be rectified, only the features.-->
   
 
   <!-- These arguments should not be modified directly, see referred topics without "_relay" suffix above -->

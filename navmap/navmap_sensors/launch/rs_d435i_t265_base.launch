@@ -53,15 +53,32 @@
     </include>
   </group>
 
-  <!-- start the image_proc manager -->
-  <node pkg="nodelet" type="nodelet" name="image_proc"  args="manager"/>
-  <node pkg="nodelet" type="nodelet" name="rectify_color" args="load image_proc/rectify image_proc">
+  <!-- start the image_proc manager -->  
+  <node pkg="nodelet" type="nodelet" name="image_proc_manager"  args="manager"/>
+  <node pkg="nodelet" type="nodelet" name="rectify_color" args="load image_proc/rectify image_proc_manager">
     <remap from="image_mono"  to="$(arg camera_raw_topic)" />
     <remap from="camera_info" to="$(arg camera_info_topic)"/>
     <remap from="image_rect"  to="$(arg image_rect_topic)" />
-  </node>  
+    <param name="queue_size"   type="int"     value="1" />
+  </node>
 
+  <!-- depth image rectification -->
+  <arg name="depth_registed_info_topic"      default="/d400/aligned_depth_to_color/camera_info"/>
+  <arg name="depth_registed_image_topic"     default="/d400/aligned_depth_to_color/image_raw"/>
+  <arg name="depth_image_rect_topic"         default="/d400/aligned_depth_to_color/image_rect"/>
+
+  <node pkg="nodelet" type="nodelet" name="rectify_depth" args="load image_proc/rectify image_proc_manager">
+    <remap from="image_mono"  to="$(arg depth_registed_image_topic)" />
+    <remap from="camera_info" to="$(arg depth_registed_info_topic)"/>
+    <remap from="image_rect"  to="$(arg depth_image_rect_topic)" />
+    <param name="queue_size"     type="int"  value="1" />
+    <param name="interpolation"  type="int"  value="0" />
+  </node>
+
+  <!-- filters depths image -->
+  <!--
   <node pkg="navmap_sensors" type="edge_filter.py" name="edge_filter" output="screen"/>
+  -->
 
   <node pkg="tf" type="static_transform_publisher" name="t265_to_d400" args="0.009 0.021 0.027 0.000 -0.018 0.005 /$(arg tf_prefix_camera1)_link /$(arg tf_prefix_camera2)_link 100"/>
   <!-- <node pkg="tf" type="static_transform_publisher" name="sensor_base_to_d400" args="-0.04 0 -0.027 0 0 0 /$(arg tf_prefix_camera2)_link /sensor_base 100"/> -->
