@@ -9,7 +9,7 @@
 
 
 ROOT_BASE=$(cd $(dirname "${BASH_SOURCE[0]}"); pwd -P)
-TEMP=${ROOT_BASE}/../../../temp
+TEMP=${ROOT_BASE}/../../temp
 
 #
 GIT_REPO='https://github.com/opencv/opencv.git'

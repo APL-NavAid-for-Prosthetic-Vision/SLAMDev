@@ -9,7 +9,7 @@
 
 
 ROOT_BASE=$(cd $(dirname "${BASH_SOURCE[0]}"); pwd -P)
-TEMP=${ROOT_BASE}/../../../temp
+TEMP=${ROOT_BASE}/../../temp
 
 #
 GIT_REPO_CERES="https://github.com/ceres-solver/ceres-solver.git"
