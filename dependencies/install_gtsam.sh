@@ -9,7 +9,7 @@
 
 
 ROOT_BASE=$(cd $(dirname "${BASH_SOURCE[0]}"); pwd -P)
-TEMP=${ROOT_BASE}/../../temp
+TEMP=${ROOT_BASE}/../../slamdev_temp
 
 #
 GIT_REPO="https://github.com/borglab/gtsam.git"
@@ -40,7 +40,7 @@ if [ -d ${REPO_NAME} ]; then
     pushd ${REPO_NAME}
     git checkout "tags/${REPO_VERSION}"
 else
-    echo '#Downloading octomap ..'
+    echo '#Downloading ${REPO_NAME} ..'
     git clone ${GIT_REPO}
     pushd ${REPO_NAME}
     git checkout "tags/${REPO_VERSION}"

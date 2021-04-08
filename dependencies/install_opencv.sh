@@ -9,18 +9,19 @@
 
 
 ROOT_BASE=$(cd $(dirname "${BASH_SOURCE[0]}"); pwd -P)
-TEMP=${ROOT_BASE}/../../temp
+TEMP=${ROOT_BASE}/../../slamdev_temp
 
 #
 GIT_REPO='https://github.com/opencv/opencv.git'
 GIT_REPO_2='https://github.com/opencv/opencv_contrib.git'
-REPO_VERSION="3.4.10"
+REPO_VERSION="3.4.14"
 REPO_NAME='opencv'
 REPO_NAME_2="opencv_contrib"
 SRC_BASE_DIR="${TEMP}/${REPO_NAME}"
 INSTALL_PREFIX_NAME="${REPO_NAME}_v${REPO_VERSION}"
 CMAKE_INSTALL_PREFIX="/usr/local/${INSTALL_PREFIX_NAME}"
 CMAKE_ARG="-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} -DCMAKE_BUILD_TYPE=Release \
+ -DWITH_TBB=ON \
  -DOPENCV_EXTRA_MODULES_PATH=${SRC_BASE_DIR}/opencv_contrib/modules"
 CMAKE_ARG_CUDA="-DWITH_CUDA=ON -DENABLE_FAST_MATH=1 -DCUDA_FAST_MATH=1"
 CUDA_ENABLED=true
@@ -28,10 +29,9 @@ J="-j7"
 
 function dependencies() {
     # Required packages
-    sudo apt -y install build-essential
-    sudo apt -y install cmake git pkg-config libavcodec-dev libavformat-dev libswscale-dev libgtk-3-dev
-    sudo apt -y install libtbb2 libtbb-dev libjpeg-dev libpng-dev libtiff-dev libdc1394-22-dev python3-dev python3-numpy
-    sudo apt -y libeigen3-dev
+    sudo apt-get -y install libavcodec-dev libavformat-dev libswscale-dev libgtk-3-dev
+    sudo apt-get -y install libtbb2 libtbb-dev libjpeg-dev libpng-dev libwebp-dev libopenexr-dev libtiff-dev python3-dev python3-numpy
+    sudo apt-get -y install libeigen3-dev
 }
 
 function build() {
@@ -54,12 +54,12 @@ else
     # create base dir - opencv
     mkdir -p ${REPO_NAME}
     pushd ${REPO_NAME}
-    echo '#Downloading $REPO_NAME_2 ..'
+    echo "#Downloading ${REPO_NAME_2} .."
     git clone ${GIT_REPO_2}
     pushd ${REPO_NAME_2}
     git checkout "tags/${REPO_VERSION}"
     popd 
-    echo '#Downloading $REPO_NAME ..'
+    echo "#Downloading ${REPO_NAME} .."
     git clone ${GIT_REPO}
     pushd ${REPO_NAME}
     git checkout "tags/${REPO_VERSION}"

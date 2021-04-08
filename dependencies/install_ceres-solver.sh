@@ -9,23 +9,24 @@
 
 
 ROOT_BASE=$(cd $(dirname "${BASH_SOURCE[0]}"); pwd -P)
-TEMP=${ROOT_BASE}/../../temp
+TEMP=${ROOT_BASE}/../../slamdev_temp
 
 #
 GIT_REPO_CERES="https://github.com/ceres-solver/ceres-solver.git"
 REPO_NAME="ceres-solver"
-REPO_VERSION="1.14.0"
+REPO_VERSION="2.0.0"
 CMAKE_INSTALL_PREFIX="/usr/local"
 CMAKE_ARG="-DBUILD_EXAMPLES=OFF \
            -DBUILD_TESTING=OFF \
            -DBUILD_SHARED_LIBS=ON \
-	   -DCMAKE_BUILD_TYPE:STRING=Release \
+	   -DCMAKE_BUILD_TYPE=Release \
+	   -DCERES_THREADING_MODEL=OPENMP \
            -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}"
 J="-j7"
 
 function depend() {
     # Required packages
-    sudo apt -y install libsuitesparse-dev libgoogle-glog-dev libatlas-base-dev libeigen3-dev  
+    sudo apt -y install libsuitesparse-dev libgoogle-glog-dev libeigen3-dev libomp-dev
 }
 
 function build() {

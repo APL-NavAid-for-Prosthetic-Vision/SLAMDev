@@ -9,7 +9,7 @@
 
 
 ROOT_BASE=$(cd $(dirname "${BASH_SOURCE[0]}"); pwd -P)
-TEMP=${ROOT_BASE}/../../temp
+TEMP=${ROOT_BASE}/../../slamdev_temp
 
 #
 GIT_REPO_G2O='https://github.com/RainerKuemmerle/g2o.git'
@@ -19,12 +19,13 @@ CMAKE_ARG="-DBUILD_WITH_MARCH_NATIVE=OFF \
                 -DG2O_BUILD_APPS=OFF  \
                 -DG2O_BUILD_EXAMPLES=OFF \
                 -DG2O_USE_OPENGL=OFF \
+		-DG2O_FAST_MATH=ON  \
                 -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}"
 J="-j7"
 
 function depend() {
     # Required packages
-    sudo apt -y install libeigen3-dev libpcl-dev libqt5svg5-dev libsuitesparse-dev
+    sudo apt -y install libeigen3-dev libsuitesparse-dev qt5-default
 }
 
 function build() {
