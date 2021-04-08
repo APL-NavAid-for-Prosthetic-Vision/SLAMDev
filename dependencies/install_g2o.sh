@@ -14,12 +14,13 @@ TEMP=${ROOT_BASE}/../../slamdev_temp
 #
 GIT_REPO_G2O='https://github.com/RainerKuemmerle/g2o.git'
 REPO_NAME='g2o'
+REPO_VERSION="20201223_git"
 CMAKE_INSTALL_PREFIX="/usr/local"
 CMAKE_ARG="-DBUILD_WITH_MARCH_NATIVE=OFF \
                 -DG2O_BUILD_APPS=OFF  \
                 -DG2O_BUILD_EXAMPLES=OFF \
                 -DG2O_USE_OPENGL=OFF \
-		-DG2O_FAST_MATH=ON  \
+                -DG2O_FAST_MATH=ON  \
                 -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}"
 J="-j7"
 
@@ -36,11 +37,13 @@ pushd ${TEMP}
 if [ -d ${REPO_NAME} ]; then
     echo "#file \"g20\" already exists, updating .."
     pushd ${REPO_NAME}
-    git checkout 'master'
+    #git checkout 'master'
+    git checkout "tags/${REPO_VERSION}"
 else
     echo '#Downloading G20 ..'
     git clone ${GIT_REPO_G2O}
     pushd ${REPO_NAME}
+    git checkout "tags/${REPO_VERSION}"
 fi
 
 mkdir -p 'build'

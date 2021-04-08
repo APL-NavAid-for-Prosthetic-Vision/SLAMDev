@@ -16,14 +16,14 @@ GIT_REPO='https://github.com/OctoMap/octomap.git'
 REPO_VERSION="v1.9.6"
 REPO_NAME='octomap'
 CMAKE_INSTALL_PREFIX="/usr/local"
-JETSON_CONFIG="-DOCTOVIS_QT5=OFF -DBUILD_OCTOVIS_SUBPROJECT=OFF"
+JETSON_CONFIG="-DBUILD_OCTOVIS_SUBPROJECT=OFF"
 CMAKE_ARG="-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} -DCMAKE_BUILD_TYPE=Release \ 
             ${JETSON_CONFIG} -DOCTOMAP_OMP=ON"
 J="-j7"
 
 function depend() {
     # Required packages
-    sudo apt -y install doxygen libqt4-dev libqt4-opengl-dev libqglviewer-dev-qt4
+    sudo apt -y install doxygen
 }
 
 function build() {
