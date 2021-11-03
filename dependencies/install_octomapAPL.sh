@@ -13,12 +13,13 @@ TEMP=${ROOT_BASE}/../../slamdev_temp
 
 #
 GIT_REPO='https://bitbucket.xrcs.jhuapl.edu/scm/rtk/octomap.git'
-REPO_VERSION="v1.9.6"
+REPO_VERSION="master"
 REPO_NAME='octomap'
 CMAKE_INSTALL_PREFIX="/usr/local"
 JETSON_CONFIG="-DBUILD_OCTOVIS_SUBPROJECT=OFF"
 CMAKE_ARG="-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} -DCMAKE_BUILD_TYPE=Release \ 
             ${JETSON_CONFIG} -DOCTOMAP_OMP=ON"
+CMAKE_ARG_2="${CMAKE_ARG} -DBUILD_DYNAMICETD3D_SUBPROJECT=ON"
 J="-j7"
 
 function depend() {
@@ -47,7 +48,11 @@ pushd 'build'
 cmake ${CMAKE_ARG} ..
 make ${J}
 sudo make install ${J}
-      
+
+cmake ${CMAKE_ARG_2} ..
+make ${J}
+sudo make install ${J}
+
 popd # 'build'
 popd # ${REPO_NAME}
 popd # ${TEMP} -> $ROOT_BASE
