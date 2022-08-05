@@ -4,7 +4,7 @@
 # Bash script for installing opencv from source
 # Written by Nicolas Norena-Acosta
 #
-# tested on Ubuntu 18.04
+# tested in Ubuntu 18.04 20.04
 #######################################
 
 
@@ -14,7 +14,7 @@ TEMP=${ROOT_BASE}/../../slamdev_temp
 #
 GIT_REPO='https://github.com/opencv/opencv.git'
 GIT_REPO_2='https://github.com/opencv/opencv_contrib.git'
-REPO_VERSION="3.4.17"
+REPO_VERSION="3.4.18"
 REPO_NAME='opencv'
 REPO_NAME_2="opencv_contrib"
 SRC_BASE_DIR="${TEMP}/${REPO_NAME}"

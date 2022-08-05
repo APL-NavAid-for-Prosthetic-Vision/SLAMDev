@@ -4,7 +4,7 @@
 # Bash script for install Ceres from source
 # Written by Nicolas Norena-Acosta
 #
-# tested on Ubuntu 18.04
+# tested in Ubuntu 18.04 20.04
 #######################################
 
 
@@ -14,7 +14,7 @@ TEMP=${ROOT_BASE}/../../slamdev_temp
 #
 GIT_REPO_CERES="https://github.com/ceres-solver/ceres-solver.git"
 REPO_NAME="ceres-solver"
-REPO_VERSION="2.0.0"
+REPO_VERSION="2.1.0"
 CMAKE_INSTALL_PREFIX="/usr/local"
 CMAKE_ARG="-DBUILD_EXAMPLES=OFF \
            -DBUILD_TESTING=OFF \

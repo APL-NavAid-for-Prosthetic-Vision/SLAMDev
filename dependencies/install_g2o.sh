@@ -4,7 +4,7 @@
 # Bash script for install G2O from source
 # Written by Nicolas Norena-Acosta
 #
-# tested on Ubuntu 18.04
+# tested in Ubuntu 18.04 20.04
 #######################################
 
 

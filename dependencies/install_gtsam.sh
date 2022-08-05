@@ -4,7 +4,7 @@
 # Bash script for install GTSAM from source
 # Written by Nicolas Norena-Acosta
 #
-# tested on Ubuntu 18.04
+# tested in Ubuntu 18.04 and 20.04
 #######################################
 
 
@@ -13,7 +13,7 @@ TEMP=${ROOT_BASE}/../../slamdev_temp
 
 #
 GIT_REPO="https://github.com/borglab/gtsam.git"
-REPO_VERSION="4.0.2"
+REPO_VERSION="4.1.1"
 REPO_NAME="gtsam"
 CMAKE_INSTALL_PREFIX="/usr/local"
 CMAKE_ARG="-DGTSAM_USE_SYSTEM_EIGEN=ON \
@@ -40,7 +40,7 @@ if [ -d ${REPO_NAME} ]; then
     pushd ${REPO_NAME}
     git checkout "tags/${REPO_VERSION}"
 else
-    echo '#Downloading ${REPO_NAME} ..'
+    echo "#Downloading ${REPO_NAME} .."
     git clone ${GIT_REPO}
     pushd ${REPO_NAME}
     git checkout "tags/${REPO_VERSION}"
@@ -49,7 +49,6 @@ fi
 mkdir -p 'build'
 pushd 'build'
 cmake ${CMAKE_ARG} ..
-make "check" ${J}
 sudo make install ${J}
       
 popd # 'build'
