@@ -13,7 +13,7 @@ TEMP=${ROOT_BASE}/../../slamdev_temp
 
 #
 GIT_REPO="https://github.com/borglab/gtsam.git"
-REPO_VERSION="4.1.1"
+REPO_VERSION="4.0.3"
 REPO_NAME="gtsam"
 CMAKE_INSTALL_PREFIX="/usr/local"
 CMAKE_ARG="-DGTSAM_USE_SYSTEM_EIGEN=ON \
