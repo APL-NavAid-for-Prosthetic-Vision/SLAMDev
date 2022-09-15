@@ -4,7 +4,7 @@
 # Bash script for install Ceres from source
 # Written by Nicolas Norena-Acosta
 #
-# tested in Ubuntu 18.04 20.04
+# tested in Ubuntu 18.04 and 20.04
 #######################################
 
 

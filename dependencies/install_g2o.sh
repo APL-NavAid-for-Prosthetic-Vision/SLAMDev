@@ -4,7 +4,7 @@
 # Bash script for install G2O from source
 # Written by Nicolas Norena-Acosta
 #
-# tested in Ubuntu 18.04 20.04
+# tested in Ubuntu 18.04 and 20.04
 #######################################
 
 
@@ -19,14 +19,18 @@ CMAKE_INSTALL_PREFIX="/usr/local"
 CMAKE_ARG="-DBUILD_WITH_MARCH_NATIVE=OFF \
                 -DG2O_BUILD_APPS=OFF  \
                 -DG2O_BUILD_EXAMPLES=OFF \
-                -DG2O_USE_OPENGL=OFF \
-                -DG2O_FAST_MATH=ON  \
                 -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}"
 J="-j7"
 
 function depend() {
     # Required packages
     sudo apt -y install libeigen3-dev libsuitesparse-dev qt5-default
+}
+
+function copy_cmake() {
+  # this solves an issues linking with libsuitesparse-dev headers
+  echo sudo cp g2o_cmake/* ${CMAKE_INSTALL_PREFIX}/lib/cmake/g2o
+	
 }
 
 function build() {
@@ -55,6 +59,9 @@ sudo make install ${J}
 popd # 'build'
 popd # ${REPO_NAME}
 popd # ${TEMP} -> $ROOT_BASE
+
+# solves issues link with SuiteSparse headers
+copy_cmake
 
 }
 
