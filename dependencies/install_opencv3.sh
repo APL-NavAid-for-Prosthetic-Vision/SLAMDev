@@ -22,14 +22,20 @@ INSTALL_PREFIX_NAME="${REPO_NAME}_v${REPO_VERSION}"
 CMAKE_INSTALL_PREFIX="/usr/local/${INSTALL_PREFIX_NAME}"
 CMAKE_ARG="-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} -DCMAKE_BUILD_TYPE=Release \
  -DWITH_TBB=ON \
+ -DBUILD_EXAMPLES=OFF \
  -DOPENCV_EXTRA_MODULES_PATH=${SRC_BASE_DIR}/opencv_contrib/modules"
-CMAKE_ARG_CUDA="-DWITH_CUDA=ON -DENABLE_FAST_MATH=1 -DCUDA_FAST_MATH=1"
+# Jetson AGX- volta 
+#CUDA_ARCH=7.2
+# Jetson Orin - Ampere
+CUDA_ARCH=8.6
+CMAKE_ARG_CUDA="-DCUDA_ARCH_BIN=${CUDA_ARCH} -DWITH_CUDA=ON -DENABLE_FAST_MATH=1 -DCUDA_FAST_MATH=1"
 CUDA_ENABLED=true
 J="-j7"
 
 function dependencies() {
     # Required packages
     sudo apt-get -y install libavcodec-dev libavformat-dev libswscale-dev libgtk-3-dev
+    sudo apt-get -y install libgstreamer-plugins-base1.0-dev libgstreamer1.0-dev 
     sudo apt-get -y install libtbb2 libtbb-dev libjpeg-dev libpng-dev libwebp-dev libopenexr-dev libtiff-dev python3-dev python3-numpy
     sudo apt-get -y install libeigen3-dev
 }
