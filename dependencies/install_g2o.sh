@@ -30,7 +30,7 @@ function depend() {
 function copy_cmake() {
   # this solves an issues linking with libsuitesparse-dev headers
   echo sudo cp g2o_cmake/* ${CMAKE_INSTALL_PREFIX}/lib/cmake/g2o
-	
+  sudo cp g2o_cmake/* ${CMAKE_INSTALL_PREFIX}/lib/cmake/g2o	
 }
 
 function build() {
