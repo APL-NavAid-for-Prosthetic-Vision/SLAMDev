@@ -38,7 +38,7 @@ function dependencies() {
     # Required packages
     sudo apt-get -y install libavcodec-dev libavformat-dev libswscale-dev libgtk-3-dev
     sudo apt-get -y install libgstreamer-plugins-base1.0-dev libgstreamer1.0-dev
-    sudo apt-get -y install libtbb2 libtbb-dev libjpeg-dev libpng-dev libwebp-dev libopenexr-dev libtiff-dev python3-dev python3-numpy
+    sudo apt-get -y install libtbb2 libtbb-dev libdc1394-dev libjpeg-dev libpng-dev libwebp-dev libopenexr-dev libtiff-dev python3-dev python3-numpy
     sudo apt-get -y install libeigen3-dev
 }
 
