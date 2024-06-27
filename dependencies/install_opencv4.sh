@@ -25,8 +25,10 @@ CMAKE_ARG="-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} -DCMAKE_BUILD_TYPE=Rel
  -DBUILD_EXAMPLES=OFF \
  -DPYTHON_DEFAULT_EXECUTABLE=/usr/bin/python3.8 \
  -DBUILD_opencv_python2=OFF \
- -DOPENCV_EXTRA_MODULES_PATH=${SRC_BASE_DIR}/opencv_contrib/modules \
- -DBUILD_opencv_viz=OFF"
+ -DOPENCV_EXTRA_MODULES_PATH=${SRC_BASE_DIR}/opencv_contrib/modules"
+# can turn this off if build fails
+#-DBUILD_opencv_viz=OFF \
+
 # Jetson AGX- volta 
 #CUDA_ARCH=7.2
 # Jetson Orin - Ampere
