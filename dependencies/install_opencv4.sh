@@ -25,7 +25,8 @@ CMAKE_ARG="-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} -DCMAKE_BUILD_TYPE=Rel
  -DBUILD_EXAMPLES=OFF \
  -DPYTHON_DEFAULT_EXECUTABLE=/usr/bin/python3.8 \
  -DBUILD_opencv_python2=OFF \
- -DOPENCV_EXTRA_MODULES_PATH=${SRC_BASE_DIR}/opencv_contrib/modules"
+ -DOPENCV_EXTRA_MODULES_PATH=${SRC_BASE_DIR}/opencv_contrib/modules \
+ -DBUILD_opencv_viz=OFF"
 # Jetson AGX- volta 
 #CUDA_ARCH=7.2
 # Jetson Orin - Ampere
@@ -40,6 +41,7 @@ function dependencies() {
     sudo apt-get -y install libgstreamer-plugins-base1.0-dev libgstreamer1.0-dev
     sudo apt-get -y install libtbb2 libtbb-dev libdc1394-22-dev libjpeg-dev libpng-dev libwebp-dev libopenexr-dev libtiff-dev python3-dev python3-numpy
     sudo apt-get -y install libeigen3-dev
+    sudo apt-get -y install libhdf5-serial-dev
 }
 
 function build() {
